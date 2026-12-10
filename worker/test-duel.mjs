@@ -121,7 +121,7 @@ async function main() {
   await B.waitFor((m) => m.type === 'question' && m.index === 0);
   await C.waitFor((m) => m.type === 'question' && m.index === 0);
 
-  // 6. A answers correctly first -> scores. C answers correctly after -> no point.
+  // 6. A answers correctly first -> 2 pts (3 players). C answers correctly second -> 1 pt.
   //    B answers wrong -> error + locked out; B answers again -> rejected.
   A.send({ type: 'answer', choice: 1 });
   await sleep(200);
@@ -141,11 +141,14 @@ async function main() {
   log(
     'reveal Q1 scores',
     reveal1.correctChoice === 1 &&
-      scoreA?.score === 1 &&
-      scoreC?.score === 0 &&
+      scoreA?.score === 2 &&
+      scoreC?.score === 1 &&
       scoreB?.score === 0 &&
-      reveal1.scorers.length === 1 &&
-      reveal1.scorers[0] === hostId,
+      reveal1.scorers.length === 2 &&
+      reveal1.scorers[0] === hostId &&
+      reveal1.scorers[1] === scoreC?.id &&
+      reveal1.points?.[hostId] === 2 &&
+      reveal1.points?.[scoreC?.id] === 1,
     JSON.stringify(reveal1.scores),
   );
 
@@ -156,7 +159,8 @@ async function main() {
   log('reveal Q2 by timer expiry', reveal2.correctChoice === 2 && reveal2.scorers.length === 0, JSON.stringify(reveal2.scores));
   const over = await A.waitFor((m) => m.type === 'gameOver', 20000);
   const finalA = over.scores.find((s) => s.id === hostId);
-  log('gameOver final scores', over.scores.length === 3 && finalA?.score === 1, JSON.stringify(over.scores));
+  const finalC = over.scores.find((s) => s.name === 'Cem');
+  log('gameOver final scores', over.scores.length === 3 && finalA?.score === 2 && finalC?.score === 1, JSON.stringify(over.scores));
 
   for (const cl of [A, B, C]) {
     try {

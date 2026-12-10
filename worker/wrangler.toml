@@ -1,0 +1,11 @@
+name = "quran-duel"
+main = "src/worker.js"
+compatibility_date = "2026-12-10"
+
+[[durable_objects.bindings]]
+name = "QURAN_DUEL_ROOM"
+class_name = "QuranDuelRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["QuranDuelRoom"]

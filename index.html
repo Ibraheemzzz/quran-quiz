@@ -309,6 +309,77 @@
       @keyframes sp{ to{ transform:rotate(360deg);} }
       @media (prefers-reduced-motion: reduce){ .loading .spin{ animation:none; } }
       footer{ text-align:center; color:var(--muted); font-size:.85rem; line-height:2; margin-top:34px; }
+
+      /* ===== Responsive: phones, tablets, laptops, wide screens ===== */
+      html{ -webkit-text-size-adjust:100%; }
+      html, body{ overflow-x:hidden; overflow-x:clip; }
+      img, svg{ max-width:100%; }
+      .stem .ayah, .passage .ayah, .opt .otext, .feedback .quran, .rev-item .quran{ overflow-wrap:break-word; }
+      .opt .otext, .names input, .lobby-p > span, .standing > span, .score-chip > span{ min-width:0; }
+      .lobby-p > span, .standing > span, .score-chip > span{ overflow-wrap:anywhere; }
+
+      /* Duel player panels: fluid columns that fit 2–4 players at any width */
+      .players{ grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); }
+
+      /* Wide screens: use more of the available space */
+      @media (min-width:1400px){
+        .wrap, .hero-in{ max-width:1240px; }
+        .juz-grid{ grid-template-columns:repeat(6,1fr); }
+        .hero-in{ padding-top:44px; padding-bottom:38px; }
+      }
+      /* Laptops & large tablets: answer options side by side */
+      @media (min-width:1024px){
+        .opts{ grid-template-columns:1fr 1fr; }
+        .review{ max-width:860px; }
+      }
+      /* Tablets */
+      @media (max-width:760px){
+        .hero-in{ padding:26px 14px 24px; }
+        .mode-card{ padding:18px; }
+        .qcard{ padding:18px 16px; }
+      }
+      /* Small phones */
+      @media (max-width:560px){
+        .wrap{ padding:0 12px 40px; }
+        .hero p{ line-height:1.85; }
+        .juz-grid{ grid-template-columns:repeat(2,1fr); gap:10px; }
+        .juz-card{ min-height:106px; padding:13px 12px 11px; }
+        .juz-card .num{ font-size:1.3rem; } .juz-card .num b{ font-size:1.65rem; }
+        .juz-card.all .num{ font-size:1.08rem; } .juz-card.all .num b{ font-size:1.45rem; }
+        .juz-card .start{ font-size:.86rem; }
+        .mode-card{ padding:16px; }
+        .mode-card h3{ font-size:1.32rem; }
+        .game-top{ gap:6px; margin:14px 0 10px; }
+        .chip{ padding:6px 11px; font-size:.82rem; }
+        .game-top .btn{ padding:8px 13px; min-height:40px; font-size:.88rem; }
+        .roomcode{ letter-spacing:.3em; text-indent:.3em; }
+        .score-chip{ flex-basis:calc(50% - 4px); padding:8px 10px; }
+        .pads{ gap:6px; }
+        .pad{ min-height:50px; font-size:1.12rem; }
+        .seg button{ flex:1 1 auto; }
+        .joinrow{ flex-wrap:wrap; }
+        .joinrow .btn{ flex:1; }
+        .lobby-list, .standings{ max-width:100%; }
+        .actions .btn{ min-width:0; flex:1 1 150px; }
+        .steps{ gap:6px; }
+        .steps span{ padding:6px 11px; font-size:.8rem; }
+        .result-hero{ padding-top:18px; }
+      }
+      /* Very small phones */
+      @media (max-width:360px){
+        .hero h1{ font-size:1.75rem; }
+        .juz-pick{ grid-template-columns:repeat(auto-fill,minmax(48px,1fr)); gap:6px; }
+        .juz-pick button{ font-size:1.02rem; min-height:42px; }
+        .btn{ padding:9px 13px; }
+        .opt{ padding:11px 12px; gap:9px; }
+        .opt .letter{ width:28px; height:28px; font-size:.88rem; }
+      }
+      /* Short landscape screens (phone held sideways) */
+      @media (max-height:500px) and (orientation:landscape){
+        .hero-in{ padding:16px 16px 14px; }
+        .hero .verse{ margin-top:8px; }
+        .loading{ padding:30px 16px; }
+      }
     </style>
   </head>
   <body>

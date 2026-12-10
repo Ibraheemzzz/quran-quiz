@@ -193,6 +193,12 @@
         flex:1; font-family:inherit; font-size:1rem; padding:10px 12px; border-radius:11px;
         border:1px solid var(--line); background:var(--surface); color:var(--ink); min-height:44px;
       }
+      .sel{
+        width:100%; font-family:inherit; font-size:1rem; padding:10px 12px; border-radius:11px;
+        border:1px solid var(--line); background:var(--surface); color:var(--ink); min-height:48px;
+      }
+      .passage{ text-align:right; }
+      .passage .ayah{ font-size:clamp(1.15rem,3.8vw,1.4rem); line-height:2.35; }
 
       /* ===== Game ===== */
       .game-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:18px 0 12px; flex-wrap:wrap; }
@@ -325,7 +331,7 @@
           <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1 L15 9 L23 12 L15 15 L12 23 L9 15 L1 12 L9 9 Z"/></svg>
         </div>
         <h1>تثبيتُ الحفظ وربطُ الصفحات</h1>
-        <p>تدرّب على أصعب ما يواجه الحافظ: أول آية في الصفحة وآخرها، والآية التي قبلها والتي بعدها، ومواضع الآيات في مصحف المدينة المنورة — جزءًا جزءًا، أو مبارزةً مع الأصدقاء على نفس الجهاز أو عبر الإنترنت من أجهزة مختلفة.</p>
+        <p>تدرّب على أصعب ما يواجه الحافظ: أول آية في الصفحة وآخرها، والآية التي قبلها والتي بعدها، ومواضع الآيات في مصحف المدينة المنورة — جزءًا جزءًا، أو مبارزةً مع الأصدقاء على نفس الجهاز أو عبر الإنترنت من أجهزة مختلفة، أو العب نمطًا عامًّا بأسئلة أسهل، أو اسرد من حفظك في نمط السرد.</p>
         <div class="verse quran">﴿ بَلْ هُوَ قُرْآنٌ مَّجِيدٌ * فِي لَوْحٍ مَّحْفُوظٍ ﴾</div>
       </div>
     </header>
@@ -345,6 +351,28 @@
           <h3>مبارزة عبر الإنترنت — من أجهزة مختلفة</h3>
           <p>هنا تدخل الغرفة أولًا دون اختيار أي جزء: أنشئ غرفة أو انضم إليها بالكود، ثم يختار المضيف وحده الجزء من داخل الغرفة قبل بدء المبارزة.</p>
           <button class="btn primary big" id="goOnline" type="button">دخول مبارزة عبر الإنترنت</button>
+        </div>
+        <div class="mode-grid" style="margin-bottom:18px">
+          <div class="mode-card">
+            <h3>نمط اللعب العام</h3>
+            <p>أسئلة أسهل وأخفّ من أسئلة ربط الصفحات — مناسبة للمبتدئين وللمراجعة السريعة. أنت من يحدّد الأجزاء: جزء واحد أو أكثر، أو المصحف كاملًا.</p>
+            <ul>
+              <li>ما اسم السورة التي فيها هذه الآية؟</li>
+              <li>ما رقم صفحة الآية؟ وفي أيّ جزء تقع؟</li>
+              <li>ما رقم الآية في سورتها؟ وما أول آية في السورة؟</li>
+            </ul>
+            <button class="btn primary big" id="goGeneral" type="button">العب النمط العام</button>
+          </div>
+          <div class="mode-card">
+            <h3>نمط السرد</h3>
+            <p>تختار جزءًا وآية بداية وآية نهاية، فتظهر لك آية البداية وتسرد من حفظك حتى آية النهاية. نمط فردي يعتمد على أمانتك — لا يوجد تصحيح آلي؛ تراجع النص بنفسك بعد السرد وتقيّم نفسك.</p>
+            <ul>
+              <li>حدّد الجزء وآيتي البداية والنهاية بنفسك</li>
+              <li>اسرد بصوتك من الحفظ دون النظر في النص</li>
+              <li>أظهر النص بعدها وراجع نفسك بأمانة</li>
+            </ul>
+            <button class="btn gold big" id="goSard" type="button">ابدأ السرد</button>
+          </div>
         </div>
         <div class="juz-grid" id="juzGrid"></div>
       </section>
@@ -399,6 +427,11 @@
             <h3>مبارزة عبر الإنترنت</h3>
             <p>لا حاجة لاختيار جزء هنا: ادخل الغرفة أولًا من أجهزة مختلفة، والمضيف وحده يختار الجزء من داخل الغرفة قبل بدء المبارزة.</p>
             <button class="btn primary big" id="goOnline2" type="button">دخول مبارزة عبر الإنترنت</button>
+          </div>
+          <div class="mode-card wide">
+            <h3>نمط السرد — من الحفظ</h3>
+            <p>من الجزء الذي اخترته: حدّد آية بداية وآية نهاية، وستظهر لك آية البداية فقط لتسرد من حفظك حتى آية النهاية. لا تصحيح آلي هنا — بعد السرد تُظهر النص وتراجع نفسك وتقيّمها بأمانة.</p>
+            <button class="btn gold big" id="goSardMode" type="button">ابدأ السرد من هذا الجزء</button>
           </div>
         </div>
       </section>
@@ -526,6 +559,94 @@
         </div>
       </section>
 
+      <!-- ===== Screen: general play setup (pick any ajza) ===== -->
+      <section id="scr-gsetup" class="screen">
+        <div class="backrow">
+          <button class="btn" id="backFromGSetup" type="button">→ العودة للرئيسية</button>
+        </div>
+        <div class="steps"><span class="on">١ · اختيار الأجزاء</span><span>٢ · اللعب</span></div>
+        <h2 class="sec">نمط اللعب العام</h2>
+        <p class="sec-sub">عشرة أسئلة سهلة ومتنوعة: اسم السورة التي فيها الآية، رقم صفحتها، الجزء الذي تقع فيه، رقم الآية في سورتها، وأول آية في السورة. اختر الأجزاء التي تريد اللعب عليها — جزءًا واحدًا أو أكثر، أو المصحف كاملًا.</p>
+        <div class="mode-card">
+          <div class="field">
+            <label>الأجزاء المشمولة في الأسئلة<span id="gSelCount"></span></label>
+            <div class="juz-pick" id="gJuzPick" style="max-width:100%;margin:0"></div>
+          </div>
+          <p>اضغط على أرقام الأجزاء لتحديدها أو إلغاء تحديدها، وزر «المصحف كاملًا» يحدّد الأجزاء الثلاثين كلها أو يلغيها.</p>
+          <button class="btn primary big" id="startGPlay" type="button">ابدأ اللعب — ١٠ أسئلة</button>
+        </div>
+      </section>
+
+      <!-- ===== Screen: general play game ===== -->
+      <section id="scr-general" class="screen">
+        <div class="game-top">
+          <span class="chip" id="gRound">السؤال <b>١</b> من ١٠</span>
+          <span class="chip" id="gScopeLbl"></span>
+          <span class="chip">النقاط <b id="gScore">٠</b></span>
+          <button class="btn" id="quitGeneral" type="button">إنهاء</button>
+        </div>
+        <div class="progress"><i id="gProg"></i></div>
+        <div class="qcard">
+          <span class="qtype" id="gType"></span>
+          <div class="qprompt" id="gPrompt"></div>
+          <div class="stem" id="gStem"></div>
+          <div class="opts" id="gOpts"></div>
+          <div class="feedback" id="gFb"></div>
+          <div class="nextrow" id="gNextRow"><button class="btn primary big" id="gNext" type="button">السؤال التالي</button></div>
+        </div>
+      </section>
+
+      <!-- ===== Screen: sard (honesty-based recitation, solo) ===== -->
+      <section id="scr-sard" class="screen">
+        <div class="backrow">
+          <button class="btn" id="backFromSard" type="button">→ العودة</button>
+        </div>
+        <h2 class="sec">نمط السرد</h2>
+        <p class="sec-sub">اختر جزءًا، ثم آية البداية وآية النهاية. ستظهر لك آية البداية فقط، وتسرد من حفظك حتى تصل إلى آية النهاية. هذا النمط فردي ويعتمد على أمانتك: لا يوجد أي تحقق أو تصحيح من الحاسوب — بعد السرد تُظهر النص وتراجع نفسك بنفسك.</p>
+        <div class="mode-card" id="sardSetup">
+          <div class="field">
+            <label>الجزء</label>
+            <div class="juz-pick" id="sardJuzPick" style="max-width:100%;margin:0"></div>
+          </div>
+          <div class="field">
+            <label for="sardStart">آية البداية — تُعرض عليك وتسرد من عندها</label>
+            <select class="sel" id="sardStart"></select>
+          </div>
+          <div class="field">
+            <label for="sardEnd">آية النهاية — تسرد حتى تصل إليها</label>
+            <select class="sel" id="sardEnd"></select>
+          </div>
+          <div class="notice err" id="sardErr" role="alert"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+            <button class="btn" id="sardRandom" type="button">مقطع عشوائي</button>
+            <button class="btn primary" id="sardBegin" type="button" style="flex:1">ابدأ السرد</button>
+          </div>
+        </div>
+        <div class="qcard" id="sardPlay" style="display:none">
+          <span class="qtype">سرد من الحفظ</span>
+          <div class="qprompt">اسرد من هذه الآية حتى: <span id="sardTarget"></span></div>
+          <div class="stem">
+            <div class="ayah quran" id="sardFirst"></div>
+            <div class="ref" id="sardFirstRef"></div>
+          </div>
+          <p id="sardCount" style="color:var(--muted);line-height:1.9;text-align:center;margin:10px 0 0"></p>
+          <p style="line-height:1.9;margin:12px 0">اسرد بصوتك من حفظك، دون النظر في أي نص. حين تبلغ آية النهاية وتُنهي المقطع، أظهر النص وراجع نفسك.</p>
+          <button class="btn gold big" id="sardReveal" type="button">أتممت السرد — أظهر النص للمراجعة</button>
+          <div id="sardPassage" style="display:none">
+            <div class="stem passage"><div class="ayah quran" id="sardPassageText"></div></div>
+            <p style="text-align:center;font-weight:800;margin:14px 0 10px">راجع سردك على النص، وبأمانة: كيف كان؟</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn primary" id="sardGood" type="button" style="flex:1">أتممته بنجاح</button>
+              <button class="btn" id="sardBad" type="button" style="flex:1">تعثّرت فيه</button>
+            </div>
+          </div>
+          <div class="actions" style="margin-top:16px">
+            <button class="btn" id="sardCancel" type="button">إلغاء هذا المقطع</button>
+          </div>
+        </div>
+        <div class="chosen" id="sardStats" style="margin-top:16px"></div>
+      </section>
+
       <!-- ===== Screen 7: results ===== -->
       <section id="scr-result" class="screen">
         <div class="result-hero">
@@ -557,6 +678,8 @@
       var JUZ = {};           // juz -> {gis:[], pages:[], minP, maxP}
       var SURAH_NAME = {};    // num -> full name (with سُورَةُ)
       var SURAH_SHORT = {};   // num -> name without prefix
+      var SURAH_FIRST = {};   // num -> gi of the surah's first pooled ayah
+      var SURAH_COUNT = {};   // num -> number of pooled ayahs
       var ORDINALS = ["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر",
         "الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر","السادس عشر","السابع عشر","الثامن عشر","التاسع عشر","العشرون",
         "الحادي والعشرون","الثاني والعشرون","الثالث والعشرون","الرابع والعشرون","الخامس والعشرون","السادس والعشرون","السابع والعشرون","الثامن والعشرون","التاسع والعشرون","الثلاثون"];
@@ -589,6 +712,10 @@
           var ay = { s:s, n:n, juz:a[2], page:a[3], text:text, gi:AY.length };
           AY.push(ay);
           (PAGES[ay.page] = PAGES[ay.page] || []).push(ay.gi);
+        });
+        AY.forEach(function(a){
+          if (SURAH_FIRST[a.s] == null) SURAH_FIRST[a.s] = a.gi;
+          SURAH_COUNT[a.s] = (SURAH_COUNT[a.s] || 0) + 1;
         });
         ALL_PAGES = Object.keys(PAGES).map(Number).sort(function(x,y){return x-y;});
         for (var j=1;j<=30;j++){
@@ -679,7 +806,7 @@
       }
 
       /* ================= Screens ================= */
-      var screens = ["scr-juz","scr-mode","scr-online","scr-solo","scr-duel","scr-lobby","scr-ogame","scr-result"];
+      var screens = ["scr-juz","scr-mode","scr-online","scr-solo","scr-duel","scr-lobby","scr-ogame","scr-result","scr-gsetup","scr-general","scr-sard"];
       function show(id){
         stopTimers();
         screens.forEach(function(s){ document.getElementById(s).classList.toggle("active", s===id); });
@@ -742,21 +869,31 @@
         if (q.stem.page != null){
           return '<div class="pagelabel">صفحة رقم</div><div class="pagenum">' + arNum(q.stem.page) + '</div>';
         }
+        if (q.stem.surahName != null){
+          return '<div class="ayah quran">' + esc(SURAH_NAME[q.stem.surahName]) + '</div>';
+        }
         var ay = AY[q.stem.ayah];
+        var ref = "";
+        if (!q.stem.hideSurah) ref += '<span class="quran">' + esc(SURAH_NAME[ay.s]) + "</span>";
+        if (!q.stem.hideNum) ref += (ref ? " — " : "") + "الآية " + arNum(ay.n);
         return '<div class="ayah quran">' + esc(ay.text) + '</div>'
-             + '<div class="ref"><span class="quran">' + esc(SURAH_NAME[ay.s]) + "</span> — الآية " + arNum(ay.n) + '</div>';
+             + (ref ? '<div class="ref">' + ref + '</div>' : "");
       }
       function typeLabel(q){
         var m = { firstOfPage:"أوائل الصفحات", lastOfPage:"أواخر الصفحات", pageOfAyah:"موضع الآية",
                   prevAyah:"الآية السابقة", nextAyah:"الآية التالية", firstOfPrev:"أول الصفحة السابقة",
-                  firstOfNext:"أول الصفحة التالية", lastOfPrev:"آخر الصفحة السابقة", lastOfNext:"آخر الصفحة التالية" };
+                  firstOfNext:"أول الصفحة التالية", lastOfPrev:"آخر الصفحة السابقة", lastOfNext:"آخر الصفحة التالية",
+                  surahOfAyah:"في أيّ سورة؟", juzOfAyah:"في أيّ جزء؟", ayahNum:"رقم الآية", firstOfSurah:"أول آيات السورة" };
         return m[q.type] || "";
       }
       function optionsHTML(q){
         return q.options.map(function(o, i){
-          var body = q.kind==="page"
-            ? '<span class="otext num">' + arNum(o.page) + '</span>'
-            : '<span class="otext quran">' + esc(dispText(AY[o.gi].text)) + '</span>';
+          var body;
+          if (q.kind==="page") body = '<span class="otext num">' + arNum(o.page) + '</span>';
+          else if (q.kind==="surah") body = '<span class="otext quran">' + esc(SURAH_NAME[o.s]) + '</span>';
+          else if (q.kind==="juz") body = '<span class="otext">الجزء ' + ORDINALS[o.j-1] + '</span>';
+          else if (q.kind==="num") body = '<span class="otext num">' + arNum(o.n) + '</span>';
+          else body = '<span class="otext quran">' + esc(dispText(AY[o.gi].text)) + '</span>';
           return '<button type="button" class="opt" data-i="'+i+'"><span class="letter">'+LETTERS[i]+'</span>'+body+'</button>';
         }).join("");
       }
@@ -1384,6 +1521,285 @@
         show("scr-result");
       }
 
+      /* ================= General play (easy questions over chosen ajza) ================= */
+      var gSel = {};          // juz number -> true
+      var gplay = null;
+      function numOptions(correct, lo, hi, key){
+        var offs = [-1,1,-2,2,-3,3,-4,4,-5,5,-6,6,-8,8,-10,10,-12,12,15,-15,20,-20];
+        var seen = {}; seen[correct] = 1;
+        var first = { correct:true }; first[key] = correct;
+        var opts = [first];
+        for (var i=0;i<offs.length && opts.length<4;i++){
+          var v = correct + offs[i];
+          if (v<lo || v>hi || seen[v]) continue;
+          seen[v] = 1;
+          var o = { correct:false }; o[key] = v;
+          opts.push(o);
+        }
+        return opts.length===4 ? shuffle(opts) : null;
+      }
+      function genGeneralQuestion(sel){
+        var gis = [];
+        if (!sel) gis = AY.map(function(a){ return a.gi; });
+        else sel.forEach(function(j){ gis = gis.concat(JUZ[j].gis); });
+        var types = ["surahOfAyah","pageOfAyah","juzOfAyah","ayahNum","firstOfSurah"];
+        for (var attempt=0; attempt<80; attempt++){
+          var type = pick(types);
+          var anchor = AY[pick(gis)];
+          var q = null;
+          if (type==="surahOfAyah"){
+            var so = numOptions(anchor.s, 1, 114, "s");
+            if (so) q = { type:type, prompt:"ما اسم السورة التي فيها هذه الآية؟",
+                          stem:{ ayah:anchor.gi, hideSurah:true }, options:so, kind:"surah", correctRef: refOf(anchor) };
+          } else if (type==="pageOfAyah"){
+            var po = pageOptions(anchor.page);
+            if (po) q = { type:type, prompt:"ما رقم الصفحة التي فيها هذه الآية؟",
+                          stem:{ ayah:anchor.gi }, options:po, kind:"page", correctRef: refOf(anchor) };
+          } else if (type==="juzOfAyah"){
+            var jo = numOptions(anchor.juz, 1, 30, "j");
+            if (jo) q = { type:type, prompt:"في أيّ جزء من القرآن تقع هذه الآية؟",
+                          stem:{ ayah:anchor.gi }, options:jo, kind:"juz", correctRef: refOf(anchor) };
+          } else if (type==="ayahNum"){
+            var no = numOptions(anchor.n, 1, SURAH_COUNT[anchor.s], "n");
+            if (no) q = { type:type, prompt:"ما رقم هذه الآية في " + SURAH_NAME[anchor.s] + "؟",
+                          stem:{ ayah:anchor.gi, hideNum:true }, options:no, kind:"num", correctRef: refOf(anchor) };
+          } else if (type==="firstOfSurah"){
+            var s = anchor.s, cgi = SURAH_FIRST[s];
+            var cand = [];
+            [-1,1,-2,2,-3,3,-4,4,-5,5].forEach(function(off){
+              var ss = s + off;
+              if (ss>=1 && ss<=114 && SURAH_FIRST[ss]!=null) cand.push(SURAH_FIRST[ss]);
+            });
+            var to = textOptions(cgi, shuffle(cand));
+            if (to) q = { type:type, prompt:"ما أول آية في " + SURAH_NAME[s] + "؟",
+                          stem:{ surahName:s }, options:to, kind:"text", correctRef: refOf(AY[cgi]) };
+          }
+          if (q) return q;
+        }
+        return null;
+      }
+      function optBody(q, o){
+        if (q.kind==="page") return "صفحة " + arNum(o.page);
+        if (q.kind==="surah") return SURAH_NAME[o.s];
+        if (q.kind==="juz") return "الجزء " + ORDINALS[o.j-1];
+        if (q.kind==="num") return "الآية " + arNum(o.n);
+        return dispText(AY[o.gi].text);
+      }
+      function gSelectedList(){ var out=[]; for (var j=1;j<=30;j++) if (gSel[j]) out.push(j); return out; }
+      function gSelLabel(sel){
+        if (!sel || sel.length===30) return "المصحف كاملًا";
+        if (sel.length===1) return juzLabel(sel[0]);
+        return "أجزاء مختارة: " + sel.map(function(j){ return arNum(j); }).join(" · ") + " — " + arNum(sel.length) + " أجزاء";
+      }
+      function buildGPick(){
+        var w = document.getElementById("gJuzPick");
+        var html = "";
+        for (var j=1;j<=30;j++) html += '<button type="button" data-juz="'+j+'">' + arNum(j) + "</button>";
+        html += '<button type="button" class="all" data-juz="all">المصحف كاملًا — كل الأجزاء</button>';
+        w.innerHTML = html;
+        Array.prototype.forEach.call(w.querySelectorAll("button"), function(b){
+          b.addEventListener("click", function(){
+            var v = b.getAttribute("data-juz");
+            if (v==="all"){
+              var allOn = gSelectedList().length===30;
+              gSel = {};
+              if (!allOn) for (var j=1;j<=30;j++) gSel[j]=true;
+            } else {
+              var j = +v;
+              if (gSel[j]) delete gSel[j]; else gSel[j]=true;
+            }
+            updateGPick();
+          });
+        });
+        updateGPick();
+      }
+      function updateGPick(){
+        var sel = gSelectedList();
+        Array.prototype.forEach.call(document.getElementById("gJuzPick").querySelectorAll("button"), function(b){
+          var v = b.getAttribute("data-juz");
+          b.classList.toggle("on", v==="all" ? sel.length===30 : !!gSel[+v]);
+        });
+        document.getElementById("gSelCount").textContent = sel.length
+          ? " — اخترت " + (sel.length===30 ? "المصحف كاملًا" : arNum(sel.length) + (sel.length===1 ? " جزءًا" : " أجزاء"))
+          : " — لم تختر شيئًا بعد";
+        document.getElementById("startGPlay").disabled = !sel.length;
+      }
+      function startGPlay(){
+        var sel = gSelectedList();
+        if (!sel.length) return;
+        state.lastMode = "general";
+        gplay = { sel:(sel.length===30 ? null : sel), label:gSelLabel(sel), idx:0, score:0, log:[], q:null, locked:false };
+        document.getElementById("gScopeLbl").textContent = gplay.label;
+        show("scr-general");
+        nextGPlay();
+      }
+      function nextGPlay(){
+        if (gplay.idx >= 10){ finishGPlay(); return; }
+        gplay.q = genGeneralQuestion(gplay.sel);
+        if (!gplay.q){ finishGPlay(); return; }
+        gplay.locked = false;
+        document.getElementById("gRound").innerHTML = "السؤال <b>" + arNum(gplay.idx+1) + "</b> من " + arNum(10);
+        document.getElementById("gScore").textContent = arNum(gplay.score);
+        document.getElementById("gProg").style.width = (gplay.idx/10*100) + "%";
+        document.getElementById("gType").textContent = typeLabel(gplay.q);
+        document.getElementById("gPrompt").textContent = gplay.q.prompt;
+        document.getElementById("gStem").innerHTML = stemHTML(gplay.q);
+        var box = document.getElementById("gOpts");
+        box.innerHTML = optionsHTML(gplay.q);
+        document.getElementById("gFb").className = "feedback";
+        document.getElementById("gNextRow").className = "nextrow";
+        Array.prototype.forEach.call(box.querySelectorAll(".opt"), function(btn){
+          btn.addEventListener("click", function(){ answerGPlay(+btn.getAttribute("data-i")); });
+        });
+      }
+      function answerGPlay(i){
+        if (!gplay || gplay.locked) return;
+        gplay.locked = true;
+        var q = gplay.q, opt = q.options[i], ok = !!opt.correct;
+        var box = document.getElementById("gOpts");
+        Array.prototype.forEach.call(box.querySelectorAll(".opt"), function(b, bi){
+          b.disabled = true;
+          if (q.options[bi].correct) b.classList.add("correct");
+          else if (bi===i) b.classList.add("wrong");
+          else b.classList.add("dim");
+        });
+        if (ok) gplay.score++;
+        document.getElementById("gScore").textContent = arNum(gplay.score);
+        document.getElementById("gProg").style.width = ((gplay.idx+1)/10*100) + "%";
+        var correctOpt = q.options.filter(function(o){ return o.correct; })[0];
+        var fb = document.getElementById("gFb");
+        fb.className = "feedback show " + (ok ? "ok" : "no");
+        fb.innerHTML = (ok ? "<b>أحسنت — إجابة صحيحة.</b> " : "<b>ليست الإجابة الصحيحة.</b> ")
+          + "الإجابة: " + '<span class="quran">' + esc(optBody(q, correctOpt)) + "</span><br/>الموضع: " + q.correctRef;
+        gplay.log.push({ q:q, chosen:i, ok:ok });
+        var nr = document.getElementById("gNextRow");
+        nr.className = "nextrow show";
+        document.getElementById("gNext").textContent = gplay.idx===9 ? "عرض النتيجة" : "السؤال التالي";
+        gplay.idx++;
+      }
+      function finishGPlay(){
+        var pct = gplay.score*10;
+        var title = gplay.score>=9 ? "ممتاز — بارك الله فيك" : gplay.score>=7 ? "أداء قوي" : gplay.score>=5 ? "تقدم طيب — واصل" : "بداية مباركة — واصل المراجعة";
+        document.getElementById("resTitle").textContent = title;
+        document.getElementById("resBig").textContent = arNum(gplay.score) + " من " + arNum(10);
+        document.getElementById("resSub").textContent = "نتيجتك في نمط اللعب العام — " + gplay.label + " — أجبت بشكل صحيح عن " + arNum(pct) + "٪ من الأسئلة.";
+        document.getElementById("resStandings").innerHTML = "";
+        var wrong = gplay.log.filter(function(e){ return !e.ok; });
+        var rev = document.getElementById("resReview");
+        if (!wrong.length){
+          rev.innerHTML = "<h3>لا أخطاء — كل إجاباتك صحيحة</h3>";
+        } else {
+          rev.innerHTML = "<h3>راجع ما أخطأت فيه (" + arNum(wrong.length) + ")</h3>" + wrong.map(function(e){
+            var co = e.q.options.filter(function(o){ return o.correct; })[0];
+            var cho = e.q.options[e.chosen];
+            return '<div class="rev-item"><span class="lbl">' + esc(e.q.prompt) + '</span><br/>'
+              + '<span class="lbl">إجابتك: </span><span class="yours quran">' + esc(optBody(e.q, cho)) + '</span><br/>'
+              + '<span class="lbl">الصحيحة: </span><span class="right quran">' + esc(optBody(e.q, co)) + '</span><br/>'
+              + '<span class="lbl">الموضع: </span>' + e.q.correctRef + "</div>";
+          }).join("");
+        }
+        show("scr-result");
+      }
+
+      /* ================= Sard (recitation from memory, honesty-based, solo) ================= */
+      var sard = { juz:1, startGi:0, endGi:0, done:0, stumbled:0, returnTo:"scr-juz", active:false };
+      function buildSardJuzPick(){
+        var w = document.getElementById("sardJuzPick");
+        var html = "";
+        for (var j=1;j<=30;j++) html += '<button type="button" data-juz="'+j+'">' + arNum(j) + "</button>";
+        w.innerHTML = html;
+        Array.prototype.forEach.call(w.querySelectorAll("button"), function(b){
+          b.addEventListener("click", function(){
+            sard.juz = +b.getAttribute("data-juz");
+            syncSardJuzPick();
+            fillSardSelects();
+          });
+        });
+      }
+      function syncSardJuzPick(){
+        Array.prototype.forEach.call(document.getElementById("sardJuzPick").querySelectorAll("button"), function(b){
+          b.classList.toggle("on", +b.getAttribute("data-juz")===sard.juz);
+        });
+      }
+      function sardAyahLabel(gi){
+        var a = AY[gi];
+        return SURAH_SHORT[a.s] + " — الآية " + arNum(a.n) + " · صفحة " + arNum(a.page);
+      }
+      function fillSardSelects(){
+        var gis = JUZ[sard.juz].gis;
+        var html = gis.map(function(gi){ return '<option value="'+gi+'">' + esc(sardAyahLabel(gi)) + "</option>"; }).join("");
+        var st = document.getElementById("sardStart"), en = document.getElementById("sardEnd");
+        st.innerHTML = html; en.innerHTML = html;
+        st.value = gis[0];
+        en.value = gis[Math.min(4, gis.length-1)];
+        hideSardErr();
+      }
+      function showSardErr(msg){
+        var el = document.getElementById("sardErr");
+        el.textContent = msg; el.className = "notice err show";
+      }
+      function hideSardErr(){ document.getElementById("sardErr").className = "notice err"; }
+      function sardStatsUpdate(){
+        document.getElementById("sardStats").innerHTML = "سردُك في هذه الجلسة — أتممت بنجاح: <b>" + arNum(sard.done) + "</b> · تعثّرت: <b>" + arNum(sard.stumbled) + "</b>";
+      }
+      function openSard(returnTo){
+        sard.returnTo = returnTo;
+        if (state.juz>=1 && state.juz<=30) sard.juz = state.juz;
+        syncSardJuzPick();
+        fillSardSelects();
+        document.getElementById("sardSetup").style.display = "";
+        document.getElementById("sardPlay").style.display = "none";
+        sardStatsUpdate();
+        show("scr-sard");
+      }
+      function beginSard(){
+        var s = +document.getElementById("sardStart").value;
+        var e = +document.getElementById("sardEnd").value;
+        if (e <= s){ showSardErr("آية النهاية يجب أن تأتي بعد آية البداية — اختر نهاية أبعد من البداية."); return; }
+        hideSardErr();
+        sard.startGi = s; sard.endGi = e; sard.active = true;
+        document.getElementById("sardFirst").textContent = AY[s].text;
+        document.getElementById("sardFirstRef").innerHTML = refOf(AY[s]);
+        document.getElementById("sardTarget").textContent = sardAyahLabel(e);
+        document.getElementById("sardCount").textContent = "المقطع المطلوب: " + arNum(e - s + 1) + " آية — من " + sardAyahLabel(s) + " إلى " + sardAyahLabel(e);
+        document.getElementById("sardPassage").style.display = "none";
+        document.getElementById("sardReveal").style.display = "";
+        document.getElementById("sardSetup").style.display = "none";
+        document.getElementById("sardPlay").style.display = "";
+        window.scrollTo(0,0);
+      }
+      function revealSard(){
+        var parts = [];
+        for (var gi = sard.startGi; gi <= sard.endGi; gi++){
+          parts.push(esc(AY[gi].text) + " ﴿" + arNum(AY[gi].n) + "﴾");
+        }
+        document.getElementById("sardPassageText").innerHTML = parts.join(" ");
+        document.getElementById("sardPassage").style.display = "";
+        document.getElementById("sardReveal").style.display = "none";
+      }
+      function rateSard(ok){
+        if (ok) sard.done++; else sard.stumbled++;
+        sard.active = false;
+        document.getElementById("sardPlay").style.display = "none";
+        document.getElementById("sardSetup").style.display = "";
+        sardStatsUpdate();
+        window.scrollTo(0,0);
+      }
+      function cancelSard(){
+        sard.active = false;
+        document.getElementById("sardPlay").style.display = "none";
+        document.getElementById("sardSetup").style.display = "";
+        window.scrollTo(0,0);
+      }
+      function sardRandomPick(){
+        var gis = JUZ[sard.juz].gis;
+        var i = Math.floor(Math.random() * Math.max(1, gis.length - 3));
+        var len = 3 + Math.floor(Math.random() * 8);
+        document.getElementById("sardStart").value = gis[i];
+        document.getElementById("sardEnd").value = gis[Math.min(i + len - 1, gis.length - 1)];
+        hideSardErr();
+      }
+
       /* ================= Wiring ================= */
       document.getElementById("backToJuz").addEventListener("click", function(){ show("scr-juz"); });
       document.getElementById("startSolo").addEventListener("click", startSolo);
@@ -1394,9 +1810,14 @@
       document.getElementById("resAgain").addEventListener("click", function(){
         if (state.lastMode === "duel") startDuel();
         else if (state.lastMode === "online") show("scr-online");
+        else if (state.lastMode === "general") startGPlay();
         else startSolo();
       });
-      document.getElementById("resMode").addEventListener("click", function(){ cleanupOnline(); show("scr-mode"); });
+      document.getElementById("resMode").addEventListener("click", function(){
+        cleanupOnline();
+        if (state.lastMode === "general") show("scr-gsetup");
+        else show("scr-mode");
+      });
       document.getElementById("resHome").addEventListener("click", function(){ cleanupOnline(); show("scr-juz"); });
       document.getElementById("createRoom").addEventListener("click", createRoom);
       document.getElementById("joinRoom").addEventListener("click", joinRoom);
@@ -1405,6 +1826,20 @@
       document.getElementById("quitOnline").addEventListener("click", function(){ cleanupOnline(); show("scr-online"); });
       document.getElementById("goOnline").addEventListener("click", function(){ show("scr-online"); });
       document.getElementById("goOnline2").addEventListener("click", function(){ show("scr-online"); });
+      document.getElementById("goGeneral").addEventListener("click", function(){ show("scr-gsetup"); });
+      document.getElementById("backFromGSetup").addEventListener("click", function(){ show("scr-juz"); });
+      document.getElementById("startGPlay").addEventListener("click", startGPlay);
+      document.getElementById("gNext").addEventListener("click", nextGPlay);
+      document.getElementById("quitGeneral").addEventListener("click", function(){ show("scr-gsetup"); });
+      document.getElementById("goSard").addEventListener("click", function(){ openSard("scr-juz"); });
+      document.getElementById("goSardMode").addEventListener("click", function(){ openSard("scr-mode"); });
+      document.getElementById("backFromSard").addEventListener("click", function(){ show(sard.returnTo); });
+      document.getElementById("sardBegin").addEventListener("click", beginSard);
+      document.getElementById("sardRandom").addEventListener("click", sardRandomPick);
+      document.getElementById("sardReveal").addEventListener("click", revealSard);
+      document.getElementById("sardGood").addEventListener("click", function(){ rateSard(true); });
+      document.getElementById("sardBad").addEventListener("click", function(){ rateSard(false); });
+      document.getElementById("sardCancel").addEventListener("click", cancelSard);
       document.getElementById("backFromOnline").addEventListener("click", function(){ show("scr-juz"); });
       document.getElementById("ocode").addEventListener("input", function(){ this.value = this.value.toUpperCase(); });
       segWire("segCount", function(v){ duelCfg.count = v; buildNameInputs(); });
@@ -1418,6 +1853,8 @@
         .then(function(data){
           prep(data);
           buildJuzGrid();
+          buildGPick();
+          buildSardJuzPick();
           show("scr-juz");
         })
         .catch(function(){

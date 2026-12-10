@@ -306,6 +306,50 @@
       @media (prefers-reduced-motion: reduce){ .loading .spin{ animation:none; } }
       footer{ text-align:center; color:var(--muted); font-size:.85rem; line-height:2; margin-top:34px; }
 
+      /* ===== Site navigation: sidebar on desktop, tab bar on phones ===== */
+      .layout{ max-width:1060px; margin:0 auto; }
+      .layout > .wrap{ max-width:none; }
+      .sidenav{
+        position:sticky; top:0; z-index:60; display:flex; gap:4px;
+        background:var(--surface); border-bottom:1px solid var(--line);
+        padding:8px 10px; box-shadow:0 4px 14px rgba(9,45,30,.06);
+      }
+      .nav-head{ display:none; }
+      .nav-item{
+        flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+        background:none; border:1px solid transparent; border-radius:12px; padding:8px 2px;
+        font-family:inherit; font-weight:800; font-size:.78rem; line-height:1.5; color:var(--muted); cursor:pointer;
+      }
+      .nav-item svg{ width:21px; height:21px; flex:none; }
+      .nav-item .nav-desc{ display:none; }
+      .nav-item:hover{ border-color:var(--gold-bright); color:var(--ink); }
+      .nav-item.on{ background:var(--emerald-soft); border-color:var(--emerald); color:var(--emerald); }
+      @media (min-width:1024px){
+        .layout{ display:grid; grid-template-columns:252px minmax(0,1fr); gap:22px; padding:0 16px; align-items:start; }
+        .layout > .wrap{ padding:0 0 48px; }
+        .sidenav{
+          top:18px; flex-direction:column; gap:8px; background:none; border-bottom:none;
+          box-shadow:none; padding:24px 0 0;
+        }
+        .nav-head{
+          display:block; font-family:"Amiri",serif; font-size:1.15rem; font-weight:700;
+          color:var(--emerald); margin:0 4px 4px;
+        }
+        .nav-item{
+          flex:none; width:100%; flex-direction:row; align-items:center; justify-content:flex-start; gap:11px;
+          background:var(--surface); border:1px solid var(--line); border-radius:14px;
+          padding:12px 14px; font-size:.97rem; color:var(--ink); text-align:right;
+          box-shadow:0 2px 8px rgba(9,45,30,.05);
+        }
+        .nav-item svg{ width:23px; height:23px; color:var(--gold); }
+        .nav-item .nav-txt{ display:flex; flex-direction:column; gap:1px; min-width:0; }
+        .nav-item .nav-desc{ display:block; font-size:.78rem; font-weight:500; color:var(--muted); line-height:1.65; }
+        .nav-item.on{ background:var(--emerald-soft); border-color:var(--emerald); color:var(--emerald); }
+        .nav-item.on svg{ color:var(--emerald); }
+      }
+      @media (min-width:1400px){ .layout{ max-width:1240px; } }
+      @media print{ .sidenav{ display:none; } }
+
       /* ===== Responsive: phones, tablets, laptops, wide screens ===== */
       html{ -webkit-text-size-adjust:100%; }
       html, body{ overflow-x:hidden; overflow-x:clip; }
@@ -396,6 +440,31 @@
       </div>
     </header>
 
+    <div class="layout">
+    <nav class="sidenav" aria-label="التنقل بين أنماط الموقع">
+      <div class="nav-head">أنماط الموقع</div>
+      <button type="button" class="nav-item on" id="navHome" data-nav="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 3l9 8.5"/><path d="M5.5 10v10h13V10"/></svg>
+        <span class="nav-txt"><span>الرئيسية — اختيار الجزء</span><span class="nav-desc">اختر الجزء الذي تريد تثبيته من المصحف</span></span>
+      </button>
+      <button type="button" class="nav-item" id="navTrain" data-nav="train">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+        <span class="nav-txt"><span>التدريب والمبارزة</span><span class="nav-desc">تدريب فردي، أو مبارزة أصدقاء على نفس الجهاز</span></span>
+      </button>
+      <button type="button" class="nav-item" id="navGeneral" data-nav="general">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>
+        <span class="nav-txt"><span>نمط اللعب العام</span><span class="nav-desc">أسئلة سهلة من أجزاء تختارها أنت</span></span>
+      </button>
+      <button type="button" class="nav-item" id="navSard" data-nav="sard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.2C10 4.7 7.4 4.2 4 4.2v13.6c3.4 0 6 .5 8 2 2-1.5 4.6-2 8-2V4.2c-3.4 0-6 .5-8 2Z"/><path d="M12 6.2v13.6"/></svg>
+        <span class="nav-txt"><span>نمط السرد</span><span class="nav-desc">اسرد من حفظك وراجع نفسك بأمانة</span></span>
+      </button>
+      <button type="button" class="nav-item" id="navOnline" data-nav="online">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9Z"/></svg>
+        <span class="nav-txt"><span>مبارزة عبر الإنترنت</span><span class="nav-desc">غرف بكود — كل لاعب على جهازه</span></span>
+      </button>
+    </nav>
+
     <main class="wrap">
       <div id="loading" class="loading">
         <div class="spin" aria-hidden="true"></div>
@@ -407,33 +476,6 @@
         <div class="steps"><span class="on">١ · اختيار الجزء</span><span>٢ · اختيار النمط</span><span>٣ · اللعب</span></div>
         <h2 class="sec">اختر الجزء الذي تريد تثبيته</h2>
         <p class="sec-sub">أسئلة مولّدة من صفحات الجزء نفسه في مصحف المدينة (٦٠٤ صفحات): أوائل الصفحات وأواخرها، ومواضع الآيات، والربط بين الصفحات المتجاورة.</p>
-        <div class="mode-card" style="margin-bottom:18px;text-align:center">
-          <h3>مبارزة عبر الإنترنت — من أجهزة مختلفة</h3>
-          <p>هنا تدخل الغرفة أولًا دون اختيار أي جزء: أنشئ غرفة أو انضم إليها بالكود، ثم يختار المضيف وحده الجزء من داخل الغرفة قبل بدء المبارزة.</p>
-          <button class="btn primary big" id="goOnline" type="button">دخول مبارزة عبر الإنترنت</button>
-        </div>
-        <div class="mode-grid" style="margin-bottom:18px">
-          <div class="mode-card">
-            <h3>نمط اللعب العام</h3>
-            <p>أسئلة أسهل وأخفّ من أسئلة ربط الصفحات — مناسبة للمبتدئين وللمراجعة السريعة. أنت من يحدّد الأجزاء: جزء واحد أو أكثر، أو المصحف كاملًا.</p>
-            <ul>
-              <li>ما اسم السورة التي فيها هذه الآية؟</li>
-              <li>ما رقم صفحة الآية؟ وفي أيّ جزء تقع؟</li>
-              <li>ما رقم الآية في سورتها؟ وما أول آية في السورة؟</li>
-            </ul>
-            <button class="btn primary big" id="goGeneral" type="button">العب النمط العام</button>
-          </div>
-          <div class="mode-card">
-            <h3>نمط السرد</h3>
-            <p>تختار جزءًا وآية بداية وآية نهاية، فتظهر لك آية البداية وتسرد من حفظك حتى آية النهاية. نمط فردي يعتمد على أمانتك — لا يوجد تصحيح آلي؛ تراجع النص بنفسك بعد السرد وتقيّم نفسك.</p>
-            <ul>
-              <li>حدّد الجزء وآيتي البداية والنهاية بنفسك</li>
-              <li>اسرد بصوتك من الحفظ دون النظر في النص</li>
-              <li>أظهر النص بعدها وراجع نفسك بأمانة</li>
-            </ul>
-            <button class="btn gold big" id="goSard" type="button">ابدأ السرد</button>
-          </div>
-        </div>
         <div class="mode-card pick-panel">
           <div class="field">
             <label for="juzSelect">اختر الجزء من القائمة</label>
@@ -746,6 +788,7 @@
         البسملة في مطلع كل سورة ترويسة غير مرقّمة، عدا سورة التوبة فلا بسملة في أولها.
       </footer>
     </main>
+    </div>
 
     <script>
       "use strict";
@@ -889,7 +932,37 @@
         stopTimers();
         screens.forEach(function(s){ document.getElementById(s).classList.toggle("active", s===id); });
         document.getElementById("loading").style.display = "none";
+        syncNav(id);
         window.scrollTo(0,0);
+      }
+
+      /* ================= Site navigation (sidebar / tab bar) ================= */
+      var NAVMAP = { "scr-juz":"home", "scr-mode":"train", "scr-solo":"train", "scr-duel":"train",
+                     "scr-gsetup":"general", "scr-general":"general", "scr-sard":"sard",
+                     "scr-online":"online", "scr-lobby":"online", "scr-ogame":"online" };
+      var navReady = false;
+      function syncNav(id){
+        var key = NAVMAP[id];
+        if (id === "scr-result"){
+          key = state.lastMode === "general" ? "general" : state.lastMode === "online" ? "online" : "train";
+        }
+        Array.prototype.forEach.call(document.querySelectorAll(".nav-item"), function(b){
+          var on = b.getAttribute("data-nav") === key;
+          b.classList.toggle("on", on);
+          if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+        });
+      }
+      function navGo(key){
+        if (!navReady) return;
+        cleanupOnline();
+        if (key === "home") show("scr-juz");
+        else if (key === "train"){
+          document.getElementById("chosenJuz").innerHTML = "التدريب على: <b>" + juzLabel(state.juz || null) + "</b>";
+          show("scr-mode");
+        }
+        else if (key === "general") show("scr-gsetup");
+        else if (key === "sard") openSard("scr-juz");
+        else if (key === "online") show("scr-online");
       }
       var state = { juz: 1, lastMode: "solo" };
 
@@ -1885,6 +1958,11 @@
       }
 
       /* ================= Wiring ================= */
+      document.getElementById("navHome").addEventListener("click", function(){ navGo("home"); });
+      document.getElementById("navTrain").addEventListener("click", function(){ navGo("train"); });
+      document.getElementById("navGeneral").addEventListener("click", function(){ navGo("general"); });
+      document.getElementById("navSard").addEventListener("click", function(){ navGo("sard"); });
+      document.getElementById("navOnline").addEventListener("click", function(){ navGo("online"); });
       document.getElementById("backToJuz").addEventListener("click", function(){ show("scr-juz"); });
       document.getElementById("startSolo").addEventListener("click", startSolo);
       document.getElementById("startDuel").addEventListener("click", startDuel);
@@ -1908,14 +1986,11 @@
       document.getElementById("hostStart").addEventListener("click", hostStartGame);
       document.getElementById("quitLobby").addEventListener("click", function(){ cleanupOnline(); show("scr-online"); });
       document.getElementById("quitOnline").addEventListener("click", function(){ cleanupOnline(); show("scr-online"); });
-      document.getElementById("goOnline").addEventListener("click", function(){ show("scr-online"); });
       document.getElementById("goOnline2").addEventListener("click", function(){ show("scr-online"); });
-      document.getElementById("goGeneral").addEventListener("click", function(){ show("scr-gsetup"); });
       document.getElementById("backFromGSetup").addEventListener("click", function(){ show("scr-juz"); });
       document.getElementById("startGPlay").addEventListener("click", startGPlay);
       document.getElementById("gNext").addEventListener("click", nextGPlay);
       document.getElementById("quitGeneral").addEventListener("click", function(){ show("scr-gsetup"); });
-      document.getElementById("goSard").addEventListener("click", function(){ openSard("scr-juz"); });
       document.getElementById("goSardMode").addEventListener("click", function(){ openSard("scr-mode"); });
       document.getElementById("backFromSard").addEventListener("click", function(){ show(sard.returnTo); });
       document.getElementById("sardBegin").addEventListener("click", beginSard);
@@ -1939,6 +2014,7 @@
           buildGPick();
           buildSardJuzPick();
           buildLobbyJuzPick();
+          navReady = true;
           show("scr-juz");
         })
         .catch(function(){

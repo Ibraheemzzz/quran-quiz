@@ -23,6 +23,14 @@ function cleanName(n) {
   return n.trim().slice(0, 20);
 }
 
+// Points per question, by player count and rank among correct answers:
+// 4 players: 1st=3, 2nd=2, 3rd/4th=1; 3 players: 1st=2, rest=1;
+// 2 players: 1st=1, 2nd=0. Only correct answers score.
+function pointsFor(playerCount, order) {
+  if (playerCount <= 2) return order === 0 ? 1 : 0;
+  return Math.max(1, playerCount - 1 - order);
+}
+
 function json(data, headers = {}, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -43,7 +51,8 @@ function freshState(room) {
     currentIndex: -1,
     total: 0,
     deadline: 0,
-    scorers: [], // playerIds that scored on the current question
+    scorers: [], // playerIds that scored on the current question, in correct-answer order
+    points: {}, // playerId -> points earned on the current question
     answers: {}, // playerId -> choice, current question
     lockedOut: {}, // playerId -> true, current question
     pendingAlarm: null, // 'question' | 'reveal' | 'expire'
@@ -218,6 +227,7 @@ export class QuranDuelRoom {
     st.answers = {};
     st.lockedOut = {};
     st.scorers = [];
+    st.points = {};
     st.deadline = Date.now() + st.settings.secondsPerQuestion * 1000;
     st.pendingAlarm = 'question';
     await this.save();
@@ -243,6 +253,7 @@ export class QuranDuelRoom {
       correctChoice: q ? q.correctIndex : null,
       scores: this.publicScores(),
       scorers: [...st.scorers],
+      points: { ...st.points },
     });
   }
 
@@ -540,10 +551,13 @@ export class QuranDuelRoom {
     const choice = msg.choice;
     st.answers[player.id] = choice;
     if (choice === q.correctIndex) {
-      // First correct answer scores; later correct answers score nothing.
-      if (st.scorers.length === 0) {
-        player.score += 1;
+      // Points by speed rank among correct answers (see pointsFor):
+      // 4 players 3/2/1/1, 3 players 2/1/1, 2 players 1/0.
+      const pts = pointsFor(st.players.length, st.scorers.length);
+      if (pts > 0) {
+        player.score += pts;
         st.scorers.push(player.id);
+        st.points[player.id] = pts;
       }
       await this.save();
       await this.checkQuestionEnd();

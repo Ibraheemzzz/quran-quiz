@@ -37,6 +37,7 @@ function freshState(room) {
     status: 'lobby', // lobby | playing | over
     players: [], // {id, name, score, host, connected, joinedAt}
     hostId: null,
+    juz: null, // 0 = whole Quran, 1-30 = Juz number; chosen by host in lobby
     questions: [],
     settings: { rounds: 0, secondsPerQuestion: 20 },
     currentIndex: -1,
@@ -275,6 +276,8 @@ export class QuranDuelRoom {
         return this.onCreate(ws, msg);
       case 'join':
         return this.onJoin(ws, msg);
+      case 'juz':
+        return this.onJuz(ws, msg);
       case 'questions':
         return this.onQuestions(ws, msg);
       case 'start':
@@ -403,6 +406,7 @@ export class QuranDuelRoom {
         players: this.publicPlayers(),
         youAreHost: returning.id === st.hostId,
       });
+      if (st.juz != null) this.send(ws, { type: 'juz', juz: st.juz });
       this.broadcastRoom();
       return;
     }
@@ -436,7 +440,28 @@ export class QuranDuelRoom {
       players: this.publicPlayers(),
       youAreHost: false,
     });
+    if (st.juz != null) this.send(ws, { type: 'juz', juz: st.juz });
     this.broadcastRoom();
+  }
+
+  async onJuz(ws, msg) {
+    const att = this.sockets.get(ws) || {};
+    if (!att.playerId || !this.state) {
+      return this.send(ws, { type: 'error', message: 'not in a room' });
+    }
+    if (att.playerId !== this.state.hostId) {
+      return this.send(ws, { type: 'error', message: 'only the host can choose the juz' });
+    }
+    if (this.state.status !== 'lobby') {
+      return this.send(ws, { type: 'error', message: 'game already started' });
+    }
+    const juz = Number(msg.juz);
+    if (!Number.isInteger(juz) || juz < 0 || juz > 30) {
+      return this.send(ws, { type: 'error', message: 'invalid juz' });
+    }
+    this.state.juz = juz;
+    await this.save();
+    this.broadcast({ type: 'juz', juz });
   }
 
   async onQuestions(ws, msg) {

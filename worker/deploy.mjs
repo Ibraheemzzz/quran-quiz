@@ -21,7 +21,9 @@ const metadata = {
       class_name: 'QuranDuelRoom',
     },
   ],
-  migrations: { new_sqlite_classes: ['QuranDuelRoom'], tag: 'v1' },
+  // Note: the new_sqlite_classes migration for QuranDuelRoom (tag v1) was
+  // applied on the first deploy. Re-sending it fails with error 10074 once
+  // Durable Objects exist, so later deploys omit migrations entirely.
 };
 
 function runExecute(js, label) {

@@ -550,9 +550,9 @@
         <div class="backrow">
           <button class="btn" id="backFromOnline" type="button">→ العودة للرئيسية</button>
         </div>
-        <div class="steps"><span class="on">١ · دخول الغرفة</span><span>٢ · المضيف يختار الجزء</span><span>٣ · اللعب</span></div>
+        <div class="steps"><span class="on">١ · دخول الغرفة</span><span>٢ · المضيف يختار النمط والنطاق</span><span>٣ · اللعب</span></div>
         <h2 class="sec">مبارزة عبر الإنترنت</h2>
-        <p class="sec-sub">ادخل الغرفة أولًا — دون اختيار أي جزء. كل لاعب على جهازه: أنشئ غرفة وشارك كودها، أو انضم إلى غرفة قائمة بالكود. بعد الدخول يختار المضيف وحده الجزء من داخل الغرفة، ثم تبدأ المبارزة للجميع في اللحظة نفسها — أسرع إجابة صحيحة تأخذ النقطة، والخطأ يُقصي صاحبه من السؤال، والنقاط تُحسب على الخادم لحظة بلحظة.</p>
+        <p class="sec-sub">ادخل الغرفة أولًا — دون اختيار أي نمط أو جزء. كل لاعب على جهازه: أنشئ غرفة وشارك كودها، أو انضم إلى غرفة قائمة بالكود. بعد الدخول يختار المضيف وحده من داخل الغرفة نمط الأسئلة — أسئلة التدريب أو نمط اللعب العام الأسهل — ونطاقها، ثم تبدأ المبارزة للجميع في اللحظة نفسها بنفس النمط. النقاط تُوزّع على الإجابات الصحيحة حسب السرعة وعدد اللاعبين: مع ٤ لاعبين ٣ للأسرع ثم ٢ ثم ١ للباقين، ومع ٣ لاعبين ٢ للأسرع و١ للباقين، ومع لاعبَين نقطة واحدة للأسرع فقط — والخطأ يُقصي صاحبه من السؤال، والنقاط تُحسب على الخادم لحظة بلحظة.</p>
         <div class="mode-grid">
           <div class="mode-card wide">
             <div class="field">
@@ -628,24 +628,46 @@
         <div class="qcard" style="text-align:center">
           <div class="pagelabel">كود الغرفة — شاركه مع من تريد منافسته</div>
           <div class="roomcode" id="roomCode" dir="ltr">----</div>
-          <p style="color:var(--muted);line-height:1.9;margin:4px 0 0">يدخل أصدقاؤك من أجهزتهم إلى هذا الموقع، يختارون «مبارزة عبر الإنترنت» ويدخلون الكود — دون اختيار أي جزء؛ اختيار الجزء يتم هنا داخل الغرفة وبيد المضيف وحده.</p>
+          <p style="color:var(--muted);line-height:1.9;margin:4px 0 0">يدخل أصدقاؤك من أجهزتهم إلى هذا الموقع، يختارون «مبارزة عبر الإنترنت» ويدخلون الكود — دون اختيار أي نمط أو جزء؛ اختيار نمط الأسئلة ونطاقها يتم هنا داخل الغرفة وبيد المضيف وحده، ويلعب الجميع بنفس النمط الذي يختاره.</p>
           <h3 style="font-family:'Amiri',serif;color:var(--emerald);margin:20px 0 4px">اللاعبون في الغرفة</h3>
           <div class="lobby-list" id="lobbyPlayers"></div>
+          <p id="lobbyScoreRule" style="color:var(--muted);line-height:1.9;margin:10px 0 0"></p>
           <div class="notice info" id="lobbyNotice"></div>
           <div id="lobbyJuzHost" style="display:none">
-            <h3 style="font-family:'Amiri',serif;color:var(--emerald);margin:20px 0 4px">اختيار الجزء — للمضيف فقط</h3>
-            <p style="color:var(--muted);line-height:1.9;margin:0 0 12px">اختر الجزء الذي ستُولّد منه أسئلة هذه المبارزة. الضيوف دخلوا الغرفة دون اختيار أي جزء، وسيبدأ الجميع على الجزء الذي تختاره أنت هنا.</p>
-            <div class="field" style="max-width:480px;margin:0 auto;text-align:right">
-              <label for="lobbyJuzSelect">الجزء</label>
-              <select class="sel big" id="lobbyJuzSelect"></select>
+            <h3 style="font-family:'Amiri',serif;color:var(--emerald);margin:20px 0 4px">إعدادات المبارزة — للمضيف فقط</h3>
+            <p style="color:var(--muted);line-height:1.9;margin:0 0 12px">اختر نمط الأسئلة ونطاقها. الضيوف دخلوا الغرفة دون أي اختيار، وسيبدأ الجميع على ما تختاره أنت هنا — واختيارك يصلهم مع الأسئلة نفسها.</p>
+            <div class="field" style="max-width:480px;margin:0 auto 14px;text-align:right">
+              <label for="lobbyModeSelect">نمط الأسئلة</label>
+              <select class="sel big" id="lobbyModeSelect"></select>
+            </div>
+            <div id="lobbyDuelPick">
+              <div class="field" style="max-width:480px;margin:0 auto;text-align:right">
+                <label for="lobbyJuzSelect">الجزء</label>
+                <select class="sel big" id="lobbyJuzSelect"></select>
+              </div>
+            </div>
+            <div id="lobbyGeneralPick" style="display:none">
+              <div class="field" style="max-width:560px;margin:0 auto;text-align:right">
+                <label for="oGJuzAdd">الأجزاء المشمولة في الأسئلة<span id="oGSelCount"></span></label>
+                <div class="addrow">
+                  <select class="sel" id="oGJuzAdd"></select>
+                  <button class="btn primary" id="oGAddBtn" type="button">أضف الجزء</button>
+                </div>
+                <div class="chips" id="oGChips"></div>
+                <div class="quickrow">
+                  <button class="btn" id="oGAllBtn" type="button">تحديد المصحف كاملًا</button>
+                  <button class="btn" id="oGClearBtn" type="button">مسح التحديد كله</button>
+                </div>
+              </div>
+              <p style="color:var(--muted);line-height:1.9;margin:8px 0 0">أسئلة اللعب العام سهلة ومتنوعة من ٢١ نوعًا، وبمانع تكرار فلا يتكرر سؤال داخل المبارزة.</p>
             </div>
           </div>
           <div id="lobbyJuzGuest" style="display:none">
-            <p id="guestJuzTxt" style="color:var(--muted);line-height:1.9;margin:16px 0 0">المضيف لم يختر الجزء بعد — سيختاره من داخل الغرفة ثم يبدأ المبارزة.</p>
+            <p id="guestJuzTxt" style="color:var(--muted);line-height:1.9;margin:16px 0 0">المضيف لم يختر نمط الأسئلة ونطاقها بعد — سيختارهما من داخل الغرفة ثم يبدأ المبارزة.</p>
           </div>
           <div style="margin-top:18px">
             <button class="btn gold big" id="hostStart" type="button" style="display:none">ابدأ المبارزة — ١٠ أسئلة</button>
-            <p id="guestWait" style="color:var(--muted);line-height:1.9;margin:0">بانتظار أن يختار المضيف الجزء ويبدأ المبارزة…</p>
+            <p id="guestWait" style="color:var(--muted);line-height:1.9;margin:0">بانتظار أن يختار المضيف نمط الأسئلة ونطاقها ويبدأ المبارزة…</p>
           </div>
         </div>
       </section>
@@ -661,6 +683,7 @@
         </div>
         <div class="timerbar" id="oTimerBar"><i></i></div>
         <div class="scoreboard" id="oBoard"></div>
+        <p id="oScoreRule" style="color:var(--muted);line-height:1.8;margin:2px 0 10px;text-align:center;font-size:.92rem"></p>
         <div class="qcard">
           <span class="qtype" id="oType"></span>
           <div class="qprompt" id="oPrompt"></div>
@@ -1376,6 +1399,7 @@
         document.getElementById("oBoard").innerHTML = online.players.map(function(p, i){
           return '<div class="score-chip" style="--pc:' + PCOLORS[i % PCOLORS.length] + '"><span>' + esc(p.name) + '</span><span class="pts">' + arNum(playerScore(p, i)) + "</span></div>";
         }).join("");
+        renderOScoreRules();
       }
       function renderLobby(){
         if (!online) return;
@@ -1390,30 +1414,154 @@
         document.getElementById("guestWait").style.display = online.isHost ? "none" : "";
         document.getElementById("lobbyJuzHost").style.display = online.isHost ? "" : "none";
         document.getElementById("lobbyJuzGuest").style.display = online.isHost ? "none" : "";
+        syncOnlineModeUI();
         syncLobbyJuzPick();
         updateOnlineJuzLabels();
+        renderOScoreRules();
       }
 
       /* The juz is chosen inside the room, by the host only. Guests enter
          without picking anything; the host's pick travels to them with the
          generated questions (and immediately, if the server relays it). */
+      function onlineScopeText(){
+        if (!online) return null;
+        if (online.mode === "general"){
+          var list = oGSelectedList();
+          return list.length ? gSelLabel(list) : null;
+        }
+        return online.juz != null ? juzLabel(online.juz || null) : null;
+      }
       function updateOnlineJuzLabels(){
         if (!online) return;
-        var txt = online.juz != null ? juzLabel(online.juz || null)
-                : (online.isHost ? "اختر الجزء من داخل الغرفة" : "الجزء يختاره المضيف");
+        var isGen = online.mode === "general";
+        var scope = onlineScopeText();
+        var txt = scope || (online.isHost
+          ? (isGen ? "اختر أجزاء اللعب العام من داخل الغرفة" : "اختر الجزء من داخل الغرفة")
+          : (isGen ? "المضيف يختار نمط الأسئلة ونطاقها" : "الجزء يختاره المضيف"));
         var a = document.getElementById("lobbyJuzLbl"); if (a) a.textContent = txt;
         var b = document.getElementById("oJuzLbl"); if (b) b.textContent = txt;
         var g = document.getElementById("guestJuzTxt");
-        if (g) g.textContent = online.juz != null
-          ? ("اختار المضيف: " + juzLabel(online.juz || null) + " — بانتظار أن يبدأ المبارزة.")
-          : "المضيف لم يختر الجزء بعد — سيختاره من داخل الغرفة ثم يبدأ المبارزة.";
+        if (g) g.textContent = scope
+          ? ((isGen ? "اختار المضيف نمط اللعب العام — النطاق: " : "اختار المضيف: ") + scope + " — بانتظار أن يبدأ المبارزة.")
+          : (isGen
+            ? "المضيف لم يختر نطاق الأسئلة بعد — سيختار نمط الأسئلة ونطاقها من داخل الغرفة ثم يبدأ المبارزة."
+            : "المضيف لم يختر الجزء بعد — سيختاره من داخل الغرفة ثم يبدأ المبارزة.");
       }
       function syncLobbyJuzPick(){
         if (!online) return;
         var s = document.getElementById("lobbyJuzSelect");
         if (s) s.value = online.juz == null ? "" : String(online.juz);
         var hs = document.getElementById("hostStart");
-        if (hs && online.isHost) hs.disabled = (online.juz == null);
+        if (hs && online.isHost) hs.disabled = online.mode === "general" ? !oGSelectedList().length : (online.juz == null);
+      }
+
+      /* ---- Online question-mode pick (host only): the training questions
+         stay the default; General Play is an extra option. The host's pick
+         travels to every guest inside the questions' meta, so all players
+         play the exact mode the host chose. ---- */
+      function oGSelectedList(){
+        var out = [];
+        if (online && online.gSel) for (var j = 1; j <= 30; j++) if (online.gSel[j]) out.push(j);
+        return out;
+      }
+      function buildOnlineModePick(){
+        var ms = document.getElementById("lobbyModeSelect");
+        if (ms){
+          ms.innerHTML = '<option value="duel">أسئلة التدريب — التثبيت والربط بين الصفحات</option>'
+                       + '<option value="general">نمط اللعب العام — أسئلة أسهل ومتنوعة (٢١ نوعًا)</option>';
+          ms.addEventListener("change", function(){
+            if (!online || !online.isHost) return;
+            online.mode = ms.value;
+            syncOnlineModeUI();
+            syncLobbyJuzPick();
+            updateOnlineJuzLabels();
+          });
+        }
+        var s = document.getElementById("oGJuzAdd");
+        if (s){
+          var html = '<option value="" selected>— اختر جزءًا لإضافته —</option>';
+          for (var j = 1; j <= 30; j++) html += '<option value="' + j + '">' + esc(juzOptionLabel(j)) + "</option>";
+          s.innerHTML = html;
+          document.getElementById("oGAddBtn").addEventListener("click", function(){
+            if (!online || s.value === "") return;
+            online.gSel[+s.value] = true;
+            s.value = "";
+            updateOGPick();
+          });
+          document.getElementById("oGAllBtn").addEventListener("click", function(){
+            if (!online) return;
+            online.gSel = {};
+            for (var j = 1; j <= 30; j++) online.gSel[j] = true;
+            s.value = "";
+            updateOGPick();
+          });
+          document.getElementById("oGClearBtn").addEventListener("click", function(){
+            if (!online) return;
+            online.gSel = {};
+            s.value = "";
+            updateOGPick();
+          });
+          document.getElementById("oGChips").addEventListener("click", function(e){
+            var b = e.target.closest(".chip-x");
+            if (!b || !online) return;
+            delete online.gSel[+b.getAttribute("data-juz")];
+            updateOGPick();
+          });
+        }
+      }
+      function updateOGPick(){
+        if (!online) return;
+        var sel = oGSelectedList();
+        var s = document.getElementById("oGJuzAdd");
+        if (s) Array.prototype.forEach.call(s.querySelectorAll("option"), function(o){
+          if (o.value !== "") o.disabled = !!online.gSel[+o.value];
+        });
+        var chips = document.getElementById("oGChips");
+        if (chips) chips.innerHTML = sel.length
+          ? sel.map(function(j){
+              return '<span class="sel-chip">الجزء ' + arNum(j)
+                + '<button type="button" class="chip-x" data-juz="' + j + '" aria-label="إزالة الجزء ' + arNum(j) + '">✕</button></span>';
+            }).join("")
+          : '<span class="none">لا أجزاء مختارة بعد — اختر من القائمة وأضفها واحدًا واحدًا، أو حدّد المصحف كاملًا.</span>';
+        var cnt = document.getElementById("oGSelCount");
+        if (cnt) cnt.textContent = sel.length
+          ? " — اخترت " + (sel.length === 30 ? "المصحف كاملًا" : arNum(sel.length) + (sel.length === 1 ? " جزءًا" : " أجزاء"))
+          : " — لم تختر شيئًا بعد";
+        syncLobbyJuzPick();
+        updateOnlineJuzLabels();
+      }
+      function syncOnlineModeUI(){
+        if (!online) return;
+        var isGen = online.mode === "general";
+        var ms = document.getElementById("lobbyModeSelect");
+        if (ms) ms.value = online.mode;
+        var dp = document.getElementById("lobbyDuelPick");
+        if (dp) dp.style.display = isGen ? "none" : "";
+        var gp = document.getElementById("lobbyGeneralPick");
+        if (gp) gp.style.display = isGen ? "" : "none";
+        if (isGen) updateOGPick();
+      }
+
+      /* ---- New online scoring: points by speed rank among correct answers,
+         scaled by player count (the server applies the same table):
+         4 players 3/2/1/1 · 3 players 2/1/1 · 2 players 1/0.
+         Only correct answers score. ---- */
+      function pointsTable(n){
+        if (n <= 2) return [1, 0];
+        if (n === 3) return [2, 1, 1];
+        return [3, 2, 1, 1];
+      }
+      function scoreRuleText(n){
+        if (n === 3) return "نظام النقاط: ٣ لاعبين — الأسرع الصحيح يأخذ نقطتين، وكل من أجاب صحيحًا بعده يأخذ نقطة واحدة. لا نقاط إلا للإجابة الصحيحة.";
+        if (n >= 4) return "نظام النقاط: ٤ لاعبين — الأسرع الصحيح يأخذ ٣ نقاط، والثاني نقطتين، وكل من أجاب صحيحًا بعده يأخذ نقطة واحدة. لا نقاط إلا للإجابة الصحيحة.";
+        if (n === 2) return "نظام النقاط: لاعبان — الأسرع الصحيح يأخذ نقطة واحدة، والثاني لا شيء. لا نقاط إلا للإجابة الصحيحة.";
+        return "نظام النقاط: تُوزّع النقاط على الإجابات الصحيحة حسب السرعة وعدد اللاعبين — ٤ لاعبين: ٣ ثم ٢ ثم ١ للباقين · ٣ لاعبين: ٢ ثم ١ للباقين · لاعبان: ١ للأسرع فقط. لا نقاط إلا للإجابة الصحيحة.";
+      }
+      function renderOScoreRules(){
+        if (!online) return;
+        var t = scoreRuleText(online.players.length);
+        var a = document.getElementById("lobbyScoreRule"); if (a) a.textContent = t;
+        var b = document.getElementById("oScoreRule"); if (b) b.textContent = t;
       }
       function buildLobbyJuzPick(){
         var s = document.getElementById("lobbyJuzSelect");
@@ -1447,6 +1595,29 @@
                  meta: { stem: stemText, stemIsAyah: stemIsAyah, kind: q.kind,
                          correctRef: q.correctRef, typeLabel: typeLabel(q),
                          juzKey: jk, juzText: jk != null ? juzLabel(jk || null) : "" } };
+      }
+
+      /* Convert a General Play question (21 easy types) into the online wire
+         format. Choices are pre-rendered with the same optBody() the solo
+         General Play uses; meta.mode = "general" tells every guest's client
+         to render them as General Play questions, and meta.juzText carries
+         the host's chosen scope label. */
+      function toOnlineGeneralQuestion(q, scopeLabel){
+        var correctIndex = -1;
+        var choices = q.options.map(function(o, i){
+          if (o.correct) correctIndex = i;
+          return optBody(q, o);
+        });
+        var stemText = "", stemIsAyah = false, stemLabel = "";
+        if (q.stem.page != null){ stemText = arNum(q.stem.page); stemLabel = "صفحة رقم"; }
+        else if (q.stem.juzOrd != null){ stemText = ORDINALS[q.stem.juzOrd - 1]; stemLabel = "الجزء"; }
+        else if (q.stem.surahName != null){ stemText = SURAH_NAME[q.stem.surahName]; stemIsAyah = true; }
+        else { stemText = AY[q.stem.ayah].text; stemIsAyah = true; }
+        var jk = online ? online.juz : null;
+        return { text: q.prompt, choices: choices, correctIndex: correctIndex,
+                 meta: { mode: "general", stem: stemText, stemIsAyah: stemIsAyah, stemLabel: stemLabel,
+                         kind: q.kind, correctRef: q.correctRef, typeLabel: typeLabel(q),
+                         juzKey: jk, juzText: scopeLabel || "" } };
       }
 
       function connectOnline(roomCode){
@@ -1497,7 +1668,8 @@
         cleanupOnline();
         online = { ws: null, name: myName(), room: null, playerId: null, isHost: false,
                    players: [], scoreMap: {}, scoreByName: {}, answered: false, myChoice: null,
-                   intentional: false, reconnects: 0, pendingAction: null, started: false, juz: null };
+                   intentional: false, reconnects: 0, pendingAction: null, started: false, juz: null,
+                   mode: "duel", gSel: {}, scopeText: "" };
       }
       function createRoom(){
         hideOnlineError();
@@ -1526,13 +1698,35 @@
       }
       function hostStartGame(){
         if (!online || !online.isHost || !online.ws || online.ws.readyState !== 1) return;
-        if (online.juz == null){ lobbyNotice("اختر الجزء أولًا — اختيار الجزء يتم داخل الغرفة وبيد المضيف وحده."); return; }
-        state.juz = online.juz;
-        var qs = [], guard = 0;
-        while (qs.length < 10 && guard < 300){
-          var q = genQuestion(online.juz || null);
-          if (q) qs.push(toOnlineQuestion(q));
-          guard++;
+        var qs = [];
+        if (online.mode === "general"){
+          var list = oGSelectedList();
+          if (!list.length){ lobbyNotice("اختر الأجزاء أولًا — نمط اللعب العام يحتاج جزءًا واحدًا على الأقل أو المصحف كاملًا."); return; }
+          var sel = list.length === 30 ? null : list;
+          var scopeLabel = gSelLabel(list);
+          var registry = { used: {}, anchors: {} }, keys = [], guard2 = 0;
+          while (qs.length < 10 && guard2 < 60){
+            var gq = genGeneralQuestion(sel, registry);
+            if (!gq){
+              /* Scope bank exhausted this session: start a fresh cycle,
+                 keeping this game's questions unique among themselves. */
+              gBankUsed = {};
+              registry.used = {}; registry.anchors = {};
+              keys.forEach(function(k){ gBankUsed[k] = 1; registry.used[k] = 1; });
+              gq = genGeneralQuestion(sel, registry);
+            }
+            if (gq){ qs.push(toOnlineGeneralQuestion(gq, scopeLabel)); keys.push(gq.bankKey); }
+            guard2++;
+          }
+        } else {
+          if (online.juz == null){ lobbyNotice("اختر الجزء أولًا — اختيار الجزء يتم داخل الغرفة وبيد المضيف وحده."); return; }
+          state.juz = online.juz;
+          var guard = 0;
+          while (qs.length < 10 && guard < 300){
+            var q = genQuestion(online.juz || null);
+            if (q) qs.push(toOnlineQuestion(q));
+            guard++;
+          }
         }
         if (qs.length < 10){ lobbyNotice("تعذّر توليد الأسئلة — حاول مرة أخرى."); return; }
         online.ws.send(JSON.stringify({ type: "questions", questions: qs }));
@@ -1582,22 +1776,31 @@
         var q = msg.q || {};
         var meta = q.meta || {};
         online.answered = false; online.myChoice = null;
+        if (meta.mode) online.mode = meta.mode;
         if (meta.juzKey != null){ online.juz = meta.juzKey; state.juz = meta.juzKey; }
-        if (meta.juzText) document.getElementById("oJuzLbl").textContent = meta.juzText;
+        if (meta.juzText){
+          document.getElementById("oJuzLbl").textContent = meta.juzText;
+          if (meta.mode === "general") online.scopeText = meta.juzText;
+        }
         document.getElementById("oRound").innerHTML = "السؤال <b>" + arNum((msg.index || 0) + 1) + "</b> من " + arNum(msg.total || 10);
-        document.getElementById("oType").textContent = meta.typeLabel || "سؤال مبارزة";
+        document.getElementById("oType").textContent = (meta.mode === "general" ? "نمط اللعب العام · " : "") + (meta.typeLabel || "سؤال مبارزة");
         document.getElementById("oPrompt").textContent = q.text || "";
         var stem = document.getElementById("oStem");
         if (meta.stem){
           stem.style.display = "";
           stem.innerHTML = meta.stemIsAyah
             ? '<div class="ayah quran">' + esc(meta.stem) + "</div>"
-            : '<div class="pagelabel">صفحة رقم</div><div class="pagenum">' + esc(meta.stem.replace("صفحة رقم ", "")) + "</div>";
+            : '<div class="pagelabel">' + esc(meta.stemLabel || "صفحة رقم") + '</div><div class="pagenum">' + esc(String(meta.stem).replace("صفحة رقم ", "")) + "</div>";
         } else stem.style.display = "none";
         var box = document.getElementById("oOpts");
         box.innerHTML = (q.choices || []).map(function(c, i){
-          var cls = meta.kind === "page" ? "otext num" : "otext quran";
-          var body = meta.kind === "page" ? arNum(c) : esc(c);
+          var cls, body;
+          if (meta.mode === "general"){
+            /* General Play choices arrive pre-rendered by the host. */
+            cls = meta.kind === "text" ? "otext quran" : "otext";
+            body = esc(c);
+          } else if (meta.kind === "page"){ cls = "otext num"; body = arNum(c); }
+          else { cls = "otext quran"; body = esc(c); }
           return '<button type="button" class="opt" data-i="' + i + '"><span class="letter">' + (LETTERS[i] || arNum(i + 1)) + '</span><span class="' + cls + '">' + body + "</span></button>";
         }).join("");
         Array.prototype.forEach.call(box.querySelectorAll(".opt"), function(btn){
@@ -1632,7 +1835,7 @@
           if (bi === i) b.style.borderColor = "var(--gold-bright)";
           else b.classList.add("dim");
         });
-        oNotice("أُرسلت إجابتك — بانتظار انتهاء السؤال. إن كانت خاطئة فأنت خارج هذا السؤال، وإن كانت الأسرع الصحيحة فالنقطة لك.");
+        oNotice("أُرسلت إجابتك — بانتظار انتهاء السؤال. إن كانت خاطئة فأنت خارج هذا السؤال، وإن كانت صحيحة فنقاطك حسب ترتيب سرعتك بين المصيبين وعدد اللاعبين — الأسرع يأخذ الأعلى.");
       }
       function showOnlineReveal(msg){
         stopOnlineTimer();
@@ -1644,18 +1847,30 @@
           else if (online.myChoice === bi) b.classList.add("wrong");
           else b.classList.add("dim");
         });
-        var names = (msg.scorers || []).map(function(s){
-          if (s == null) return "";
-          if (typeof s === "object") return s.name || nameOfPlayer(s.playerId != null ? s.playerId : s.id) || "";
-          return nameOfPlayer(s) || String(s);
+        var ptsMap = msg.points || {};
+        var entries = (msg.scorers || []).map(function(s){
+          if (s == null) return null;
+          var id = null, nm = "", p = null;
+          if (typeof s === "object"){
+            id = s.playerId != null ? s.playerId : s.id;
+            nm = s.name || nameOfPlayer(id) || "";
+            if (s.points != null) p = s.points;
+          } else {
+            id = s;
+            nm = nameOfPlayer(s) || "";
+          }
+          if (p == null && id != null && ptsMap[id] != null) p = ptsMap[id];
+          return nm ? { name: nm, pts: p } : null;
         }).filter(Boolean);
         var banner = document.getElementById("oBanner");
-        if (names.length){
+        if (entries.length){
           banner.className = "banner show win";
-          banner.textContent = "أسرع إجابة صحيحة — النقطة لـ" + names.join("، ");
+          banner.textContent = "نقاط هذا السؤال — " + entries.map(function(e){
+            return e.name + (e.pts != null ? " +" + arNum(e.pts) : "");
+          }).join(" · ");
         } else {
           banner.className = "banner show none";
-          banner.textContent = "لا نقطة لأحد في هذا السؤال";
+          banner.textContent = "لا نقاط لأحد في هذا السؤال — لم يُجب أحد إجابة صحيحة";
         }
         if (msg.scores) applyScores(msg.scores);
         oNotice("");
@@ -1670,7 +1885,10 @@
         var winners = list.filter(function(x){ return x.score === top; });
         document.getElementById("resTitle").textContent = winners.length > 1 ? "تعادل في الصدارة!" : "الفائز بالمبارزة عبر الإنترنت";
         document.getElementById("resBig").textContent = winners.map(function(x){ return x.name; }).join(" و ") || "—";
-        document.getElementById("resSub").textContent = "مبارزة عبر الإنترنت في " + juzLabel(state.juz || null) + " — " + arNum(top) + " نقاط للصدارة.";
+        var isGen = online && online.mode === "general";
+        document.getElementById("resSub").textContent = (isGen ? "نمط اللعب العام عبر الإنترنت" : "مبارزة عبر الإنترنت")
+          + " في " + (isGen ? (online.scopeText || "النطاق الذي اختاره المضيف") : juzLabel(state.juz || null))
+          + " — " + arNum(top) + " نقاط للصدارة.";
         document.getElementById("resStandings").innerHTML = list.map(function(x, rank){
           return '<div class="standing' + (rank === 0 ? " first" : "") + '" style="--pc:' + PCOLORS[rank % PCOLORS.length] + '"><span>' + arNum(rank + 1) + ". " + esc(x.name) + '</span><span class="pts">' + arNum(x.score) + "</span></div>";
         }).join("");
@@ -2163,6 +2381,7 @@
           buildGPick();
           buildSardJuzPick();
           buildLobbyJuzPick();
+          buildOnlineModePick();
           navReady = true;
           show("scr-juz");
         })

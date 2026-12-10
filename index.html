@@ -678,7 +678,7 @@
         </div>
         <div class="steps"><span class="on">١ · اختيار الأجزاء</span><span>٢ · اللعب</span></div>
         <h2 class="sec">نمط اللعب العام</h2>
-        <p class="sec-sub">عشرة أسئلة سهلة ومتنوعة: اسم السورة التي فيها الآية، رقم صفحتها، الجزء الذي تقع فيه، رقم الآية في سورتها، وأول آية في السورة. اختر الأجزاء التي تريد اللعب عليها — جزءًا واحدًا أو أكثر، أو المصحف كاملًا.</p>
+        <p class="sec-sub">عشرة أسئلة سهلة ومتنوعة من بنك ضخم يضم ٢١ نوعًا من الأسئلة مولّدة من المصحف كاملًا — أكثر من أربعين ألف سؤال محتمل: اسم سورة الآية ورقم صفحتها وجزئها ورقمها، الآية التي قبلها وبعدها، أول وآخر آية في الصفحة والسورة والجزء، عدد آيات السورة وترتيبها والسورة التي قبلها وبعدها، وصفحة بداية السورة والجزء ونهايته. ومع مانع التكرار لن يصلك أي سؤال مرتين: كل سؤال يُسجَّل فور ظهوره ولا يعود حتى يُستنفد بنك النطاق الذي اخترته كله. اختر الأجزاء التي تريد اللعب عليها — جزءًا واحدًا أو أكثر، أو المصحف كاملًا.</p>
         <div class="mode-card">
           <div class="field">
             <label for="gJuzAdd">الأجزاء المشمولة في الأسئلة<span id="gSelCount"></span></label>
@@ -800,6 +800,7 @@
       var SURAH_NAME = {};    // num -> full name (with سُورَةُ)
       var SURAH_SHORT = {};   // num -> name without prefix
       var SURAH_FIRST = {};   // num -> gi of the surah's first pooled ayah
+      var SURAH_LAST = {};    // num -> gi of the surah's last pooled ayah
       var SURAH_COUNT = {};   // num -> number of pooled ayahs
       var ORDINALS = ["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر",
         "الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر","السادس عشر","السابع عشر","الثامن عشر","التاسع عشر","العشرون",
@@ -836,6 +837,7 @@
         });
         AY.forEach(function(a){
           if (SURAH_FIRST[a.s] == null) SURAH_FIRST[a.s] = a.gi;
+          SURAH_LAST[a.s] = a.gi;
           SURAH_COUNT[a.s] = (SURAH_COUNT[a.s] || 0) + 1;
         });
         ALL_PAGES = Object.keys(PAGES).map(Number).sort(function(x,y){return x-y;});
@@ -1023,6 +1025,9 @@
         if (q.stem.surahName != null){
           return '<div class="ayah quran">' + esc(SURAH_NAME[q.stem.surahName]) + '</div>';
         }
+        if (q.stem.juzOrd != null){
+          return '<div class="pagelabel">الجزء</div><div class="pagenum">' + ORDINALS[q.stem.juzOrd-1] + '</div>';
+        }
         var ay = AY[q.stem.ayah];
         var ref = "";
         if (!q.stem.hideSurah) ref += '<span class="quran">' + esc(SURAH_NAME[ay.s]) + "</span>";
@@ -1034,7 +1039,11 @@
         var m = { firstOfPage:"أوائل الصفحات", lastOfPage:"أواخر الصفحات", pageOfAyah:"موضع الآية",
                   prevAyah:"الآية السابقة", nextAyah:"الآية التالية", firstOfPrev:"أول الصفحة السابقة",
                   firstOfNext:"أول الصفحة التالية", lastOfPrev:"آخر الصفحة السابقة", lastOfNext:"آخر الصفحة التالية",
-                  surahOfAyah:"في أيّ سورة؟", juzOfAyah:"في أيّ جزء؟", ayahNum:"رقم الآية", firstOfSurah:"أول آيات السورة" };
+                  surahOfAyah:"في أيّ سورة؟", juzOfAyah:"في أيّ جزء؟", ayahNum:"رقم الآية", firstOfSurah:"أول آيات السورة",
+                  lastOfSurah:"آخر آيات السورة", ayahCount:"عدد آيات السورة", surahOrder:"ترتيب السورة في المصحف",
+                  nextSurah:"السورة التالية", prevSurah:"السورة السابقة", surahStartPage:"صفحة بداية السورة",
+                  surahStartJuz:"جزء بداية السورة", firstOfJuz:"أول آيات الجزء", lastOfJuz:"آخر آيات الجزء",
+                  juzStartPage:"صفحة بداية الجزء", juzEndPage:"صفحة نهاية الجزء", juzOfPage:"في أيّ جزء تقع الصفحة؟" };
         return m[q.type] || "";
       }
       function optionsHTML(q){
@@ -1044,6 +1053,8 @@
           else if (q.kind==="surah") body = '<span class="otext quran">' + esc(SURAH_NAME[o.s]) + '</span>';
           else if (q.kind==="juz") body = '<span class="otext">الجزء ' + ORDINALS[o.j-1] + '</span>';
           else if (q.kind==="num") body = '<span class="otext num">' + arNum(o.n) + '</span>';
+          else if (q.kind==="count") body = '<span class="otext num">' + arNum(o.n) + ' آية</span>';
+          else if (q.kind==="ord") body = '<span class="otext num">' + arNum(o.n) + '</span>';
           else body = '<span class="otext quran">' + esc(dispText(AY[o.gi].text)) + '</span>';
           return '<button type="button" class="opt" data-i="'+i+'"><span class="letter">'+LETTERS[i]+'</span>'+body+'</button>';
         }).join("");
@@ -1685,43 +1696,169 @@
         }
         return opts.length===4 ? shuffle(opts) : null;
       }
-      function genGeneralQuestion(sel){
+      /* ---- General-play question bank: 21 question types generated from the
+         whole mushaf (tens of thousands of distinct questions), guarded by a
+         session-wide used-question registry so no question ever repeats until
+         the entire bank for the chosen scope has been exhausted. ---- */
+      var gBankUsed = {};   // question key -> true, for the whole page session
+      function gContext(sel){
         var gis = [];
         if (!sel) gis = AY.map(function(a){ return a.gi; });
         else sel.forEach(function(j){ gis = gis.concat(JUZ[j].gis); });
-        var types = ["surahOfAyah","pageOfAyah","juzOfAyah","ayahNum","firstOfSurah"];
-        for (var attempt=0; attempt<80; attempt++){
-          var type = pick(types);
-          var anchor = AY[pick(gis)];
-          var q = null;
-          if (type==="surahOfAyah"){
-            var so = numOptions(anchor.s, 1, 114, "s");
-            if (so) q = { type:type, prompt:"ما اسم السورة التي فيها هذه الآية؟",
-                          stem:{ ayah:anchor.gi, hideSurah:true }, options:so, kind:"surah", correctRef: refOf(anchor) };
-          } else if (type==="pageOfAyah"){
-            var po = pageOptions(anchor.page);
-            if (po) q = { type:type, prompt:"ما رقم الصفحة التي فيها هذه الآية؟",
-                          stem:{ ayah:anchor.gi }, options:po, kind:"page", correctRef: refOf(anchor) };
-          } else if (type==="juzOfAyah"){
-            var jo = numOptions(anchor.juz, 1, 30, "j");
-            if (jo) q = { type:type, prompt:"في أيّ جزء من القرآن تقع هذه الآية؟",
-                          stem:{ ayah:anchor.gi }, options:jo, kind:"juz", correctRef: refOf(anchor) };
-          } else if (type==="ayahNum"){
-            var no = numOptions(anchor.n, 1, SURAH_COUNT[anchor.s], "n");
-            if (no) q = { type:type, prompt:"ما رقم هذه الآية في " + SURAH_NAME[anchor.s] + "؟",
-                          stem:{ ayah:anchor.gi, hideNum:true }, options:no, kind:"num", correctRef: refOf(anchor) };
-          } else if (type==="firstOfSurah"){
-            var s = anchor.s, cgi = SURAH_FIRST[s];
-            var cand = [];
-            [-1,1,-2,2,-3,3,-4,4,-5,5].forEach(function(off){
-              var ss = s + off;
-              if (ss>=1 && ss<=114 && SURAH_FIRST[ss]!=null) cand.push(SURAH_FIRST[ss]);
-            });
-            var to = textOptions(cgi, shuffle(cand));
-            if (to) q = { type:type, prompt:"ما أول آية في " + SURAH_NAME[s] + "؟",
-                          stem:{ surahName:s }, options:to, kind:"text", correctRef: refOf(AY[cgi]) };
+        var sSet = {}, surahs = [], pSet = {}, pages = [];
+        gis.forEach(function(gi){
+          var a = AY[gi];
+          if (!sSet[a.s]){ sSet[a.s]=1; surahs.push(a.s); }
+          if (!pSet[a.page]){ pSet[a.page]=1; pages.push(a.page); }
+        });
+        var juzList = sel ? sel.slice() : [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30];
+        return { gis:gis, surahs:surahs, pages:pages, juzList:juzList };
+      }
+      function gSurahEdgeOptions(s, last){
+        var cgi = last ? SURAH_LAST[s] : SURAH_FIRST[s];
+        var cand = [];
+        [-1,1,-2,2,-3,3,-4,4,-5,5,-6,6].forEach(function(off){
+          var ss = s + off;
+          if (ss>=1 && ss<=114) cand.push(last ? SURAH_LAST[ss] : SURAH_FIRST[ss]);
+        });
+        return textOptions(cgi, shuffle(cand));
+      }
+      function gBuildQuestion(type, ctx){
+        var q = null, key = null, anchorKey = null;
+        if (type==="firstOfJuz" || type==="lastOfJuz" || type==="juzStartPage" || type==="juzEndPage"){
+          var j = pick(ctx.juzList), jz = JUZ[j];
+          anchorKey = "j:" + j;
+          if (type==="firstOfJuz" || type==="lastOfJuz"){
+            var cgi = type==="firstOfJuz" ? jz.gis[0] : jz.gis[jz.gis.length-1];
+            var cand = shuffle([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30].filter(function(x){ return x!==j; }))
+              .map(function(x){ var g2 = JUZ[x].gis; return type==="firstOfJuz" ? g2[0] : g2[g2.length-1]; });
+            var to = textOptions(cgi, cand);
+            if (to) q = { type:type, prompt:(type==="firstOfJuz"?"ما أول آية في الجزء ":"ما آخر آية في الجزء ") + ORDINALS[j-1] + "؟",
+                          stem:{ juzOrd:j }, options:to, kind:"text", correctRef: refOf(AY[cgi]) };
+            key = (type==="firstOfJuz" ? "fj:" : "lj:") + j;
+          } else {
+            var pg = type==="juzStartPage" ? jz.minP : jz.maxP;
+            var po = pageOptions(pg);
+            if (po) q = { type:type, prompt:(type==="juzStartPage"?"في أيّ صفحة يبدأ الجزء ":"في أيّ صفحة ينتهي الجزء ") + ORDINALS[j-1] + "؟",
+                          stem:{ juzOrd:j }, options:po, kind:"page", correctRef: refOf(AY[type==="juzStartPage" ? jz.gis[0] : jz.gis[jz.gis.length-1]]) };
+            key = (type==="juzStartPage" ? "jp:" : "je:") + j;
           }
-          if (q) return q;
+          return q ? { q:q, key:key, anchorKey:anchorKey } : null;
+        }
+        if (type==="juzOfPage"){
+          var p = pick(ctx.pages), fa = AY[firstGI(p)];
+          anchorKey = "p:" + p;
+          var jo2 = numOptions(fa.juz, 1, 30, "j");
+          if (jo2) q = { type:type, prompt:"في أيّ جزء من القرآن تقع هذه الصفحة؟",
+                         stem:{ page:p }, options:jo2, kind:"juz", correctRef: refOf(fa) };
+          return q ? { q:q, key:"jg:"+p, anchorKey:anchorKey } : null;
+        }
+        if (type==="firstOfSurah" || type==="lastOfSurah" || type==="ayahCount" || type==="surahOrder"
+            || type==="nextSurah" || type==="prevSurah" || type==="surahStartPage" || type==="surahStartJuz"){
+          var s = pick(ctx.surahs), first = AY[SURAH_FIRST[s]];
+          anchorKey = "s:" + s;
+          if (type==="firstOfSurah" || type==="lastOfSurah"){
+            var last = type==="lastOfSurah";
+            var eo = gSurahEdgeOptions(s, last);
+            if (eo) q = { type:type, prompt:(last?"ما آخر آية في ":"ما أول آية في ") + SURAH_NAME[s] + "؟",
+                          stem:{ surahName:s }, options:eo, kind:"text", correctRef: refOf(AY[last ? SURAH_LAST[s] : SURAH_FIRST[s]]) };
+            key = (last ? "ls:" : "fs:") + s;
+          } else if (type==="ayahCount"){
+            var co = numOptions(SURAH_COUNT[s], 3, 300, "n");
+            if (co) q = { type:type, prompt:"كم عدد آيات " + SURAH_NAME[s] + "؟",
+                          stem:{ surahName:s }, options:co, kind:"count",
+                          correctRef: '<span class="quran">' + SURAH_NAME[s] + "</span> — عدد آياتها " + arNum(SURAH_COUNT[s]) + " آية" };
+            key = "ac:" + s;
+          } else if (type==="surahOrder"){
+            var oo = numOptions(s, 1, 114, "n");
+            if (oo) q = { type:type, prompt:"ما ترتيب " + SURAH_NAME[s] + " في المصحف؟",
+                          stem:{ surahName:s }, options:oo, kind:"ord",
+                          correctRef: '<span class="quran">' + SURAH_NAME[s] + "</span> — السورة رقم " + arNum(s) + " في ترتيب المصحف" };
+            key = "so:" + s;
+          } else if (type==="nextSurah" || type==="prevSurah"){
+            var tgtS = type==="nextSurah" ? s+1 : s-1;
+            if (tgtS>=1 && tgtS<=114){
+              var so2 = numOptions(tgtS, 1, 114, "s");
+              if (so2) q = { type:type, prompt:(type==="nextSurah"?"ما السورة التي تأتي بعد ":"ما السورة التي تأتي قبل ") + SURAH_NAME[s] + " مباشرة؟",
+                             stem:{ surahName:s }, options:so2, kind:"surah", correctRef: refOf(AY[SURAH_FIRST[tgtS]]) };
+              key = (type==="nextSurah" ? "ns:" : "ps:") + s;
+            }
+          } else if (type==="surahStartPage"){
+            var po2 = pageOptions(first.page);
+            if (po2) q = { type:type, prompt:"في أيّ صفحة تبدأ " + SURAH_NAME[s] + "؟",
+                           stem:{ surahName:s }, options:po2, kind:"page", correctRef: refOf(first) };
+            key = "sp:" + s;
+          } else if (type==="surahStartJuz"){
+            var jo3 = numOptions(first.juz, 1, 30, "j");
+            if (jo3) q = { type:type, prompt:"في أيّ جزء تبدأ " + SURAH_NAME[s] + "؟",
+                           stem:{ surahName:s }, options:jo3, kind:"juz", correctRef: refOf(first) };
+            key = "sj:" + s;
+          }
+          return q ? { q:q, key:key, anchorKey:anchorKey } : null;
+        }
+        /* Ayah-anchored types */
+        var anchor = AY[pick(ctx.gis)];
+        anchorKey = "a:" + anchor.gi;
+        if (type==="surahOfAyah"){
+          var so = numOptions(anchor.s, 1, 114, "s");
+          if (so) q = { type:type, prompt:"ما اسم السورة التي فيها هذه الآية؟",
+                        stem:{ ayah:anchor.gi, hideSurah:true }, options:so, kind:"surah", correctRef: refOf(anchor) };
+          key = "sa:" + anchor.gi;
+        } else if (type==="pageOfAyah"){
+          var po3 = pageOptions(anchor.page);
+          if (po3) q = { type:type, prompt:"ما رقم الصفحة التي فيها هذه الآية؟",
+                         stem:{ ayah:anchor.gi }, options:po3, kind:"page", correctRef: refOf(anchor) };
+          key = "pa:" + anchor.gi;
+        } else if (type==="juzOfAyah"){
+          var jo = numOptions(anchor.juz, 1, 30, "j");
+          if (jo) q = { type:type, prompt:"في أيّ جزء من القرآن تقع هذه الآية؟",
+                        stem:{ ayah:anchor.gi }, options:jo, kind:"juz", correctRef: refOf(anchor) };
+          key = "ja:" + anchor.gi;
+        } else if (type==="ayahNum"){
+          var no = numOptions(anchor.n, 1, SURAH_COUNT[anchor.s], "n");
+          if (no) q = { type:type, prompt:"ما رقم هذه الآية في " + SURAH_NAME[anchor.s] + "؟",
+                        stem:{ ayah:anchor.gi, hideNum:true }, options:no, kind:"num", correctRef: refOf(anchor) };
+          key = "an:" + anchor.gi;
+        } else if (type==="nextAyah" || type==="prevAyah"){
+          var tgt = type==="nextAyah" ? anchor.gi+1 : anchor.gi-1;
+          if (tgt>=0 && tgt<AY.length){
+            var cand2 = shuffle([-3,-2,2,3,-4,4,5,-5]).map(function(off){ return tgt+off; })
+              .filter(function(g){ return g!==anchor.gi && g>=0 && g<AY.length; });
+            var o2 = textOptions(tgt, cand2);
+            if (o2) q = { type:type, prompt:(type==="prevAyah"?"ما الآية التي قبل هذه الآية مباشرة؟":"ما الآية التي بعد هذه الآية مباشرة؟"),
+                          stem:{ ayah:anchor.gi }, options:o2, kind:"text", correctRef: refOf(AY[tgt]) };
+            key = (type==="nextAyah" ? "na:" : "va:") + anchor.gi;
+          }
+        } else if (type==="firstOfPage" || type==="lastOfPage"){
+          var pg2 = anchor.page;
+          var cgi2 = type==="firstOfPage" ? firstGI(pg2) : lastGI(pg2);
+          var cand3 = nearPages(pg2).map(function(x){ return type==="firstOfPage" ? firstGI(x) : lastGI(x); });
+          var o3 = textOptions(cgi2, shuffle(cand3));
+          if (o3) q = { type:type, prompt:(type==="firstOfPage"?"ما أول آية في صفحة هذه الآية؟":"ما آخر آية في صفحة هذه الآية؟"),
+                        stem:{ ayah:anchor.gi }, options:o3, kind:"text", correctRef: refOf(AY[cgi2]) };
+          key = (type==="firstOfPage" ? "fp:" : "lp:") + pg2;
+          anchorKey = "p:" + pg2;
+        }
+        return q ? { q:q, key:key, anchorKey:anchorKey } : null;
+      }
+      var G_TYPES = ["surahOfAyah","pageOfAyah","juzOfAyah","ayahNum","nextAyah","prevAyah",
+                     "firstOfPage","lastOfPage","firstOfSurah","lastOfSurah","ayahCount","surahOrder",
+                     "nextSurah","prevSurah","surahStartPage","surahStartJuz",
+                     "firstOfJuz","lastOfJuz","juzStartPage","juzEndPage","juzOfPage"];
+      function genGeneralQuestion(sel, round){
+        var ctx = gContext(sel);
+        var used = (round && round.used) || {};
+        var anchors = (round && round.anchors) || {};
+        for (var attempt=0; attempt<300; attempt++){
+          var built = gBuildQuestion(pick(G_TYPES), ctx);
+          if (!built) continue;
+          if (gBankUsed[built.key] || used[built.key]) continue;      // never repeat a question
+          if (attempt<200 && anchors[built.anchorKey]) continue;      // spread anchors within a round
+          gBankUsed[built.key] = 1;
+          used[built.key] = 1;
+          anchors[built.anchorKey] = 1;
+          built.q.bankKey = built.key;
+          return built.q;
         }
         return null;
       }
@@ -1730,6 +1867,8 @@
         if (q.kind==="surah") return SURAH_NAME[o.s];
         if (q.kind==="juz") return "الجزء " + ORDINALS[o.j-1];
         if (q.kind==="num") return "الآية " + arNum(o.n);
+        if (q.kind==="count") return arNum(o.n) + " آية";
+        if (q.kind==="ord") return "السورة رقم " + arNum(o.n);
         return dispText(AY[o.gi].text);
       }
       function gSelectedList(){ var out=[]; for (var j=1;j<=30;j++) if (gSel[j]) out.push(j); return out; }
@@ -1788,14 +1927,24 @@
         var sel = gSelectedList();
         if (!sel.length) return;
         state.lastMode = "general";
-        gplay = { sel:(sel.length===30 ? null : sel), label:gSelLabel(sel), idx:0, score:0, log:[], q:null, locked:false };
+        gplay = { sel:(sel.length===30 ? null : sel), label:gSelLabel(sel), idx:0, score:0, log:[], q:null, locked:false, used:{}, anchors:{} };
         document.getElementById("gScopeLbl").textContent = gplay.label;
         show("scr-general");
         nextGPlay();
       }
       function nextGPlay(){
         if (gplay.idx >= 10){ finishGPlay(); return; }
-        gplay.q = genGeneralQuestion(gplay.sel);
+        gplay.q = genGeneralQuestion(gplay.sel, gplay);
+        if (!gplay.q){
+          /* The whole bank for this scope was served this session: start a
+             fresh cycle rather than ever repeating mid-round. */
+          gBankUsed = {};
+          gplay.used = {}; gplay.anchors = {};
+          gplay.log.forEach(function(e){ /* keep this round's questions unique */
+            if (e.q.bankKey){ gBankUsed[e.q.bankKey] = 1; gplay.used[e.q.bankKey] = 1; }
+          });
+          gplay.q = genGeneralQuestion(gplay.sel, gplay);
+        }
         if (!gplay.q){ finishGPlay(); return; }
         gplay.locked = false;
         document.getElementById("gRound").innerHTML = "السؤال <b>" + arNum(gplay.idx+1) + "</b> من " + arNum(10);

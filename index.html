@@ -2059,7 +2059,27 @@
           if (!pSet[a.page]){ pSet[a.page]=1; pages.push(a.page); }
         });
         var juzList = sel ? sel.slice() : [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30];
-        return { gis:gis, surahs:surahs, pages:pages, juzList:juzList };
+        var ssjSet = {}, surahStartJuzCount = 0;
+        surahs.forEach(function(s){
+          var sj = AY[SURAH_FIRST[s]].juz;
+          if (!ssjSet[sj]){ ssjSet[sj]=1; surahStartJuzCount++; }
+        });
+        return { gis:gis, surahs:surahs, pages:pages, juzList:juzList,
+                 surahStartJuzCount:surahStartJuzCount };
+      }
+      /* Scope-trivial gate: a classification question is only generated when
+         the chosen scope contains more than one possible answer — otherwise
+         the scope selection itself gives the answer away (e.g. «في أيّ جزء؟»
+         when a single juz is selected, or «في أيّ سورة؟» when the scope lies
+         within one surah). Fact questions whose stem names the surah/juz
+         (first ayah, ayah count, start page, …) are not gated: knowing the
+         scope does not reveal their answers. */
+      function gTypeAllowed(type, ctx){
+        if (type==="juzOfAyah" || type==="juzOfPage") return ctx.juzList.length > 1;
+        if (type==="surahOfAyah") return ctx.surahs.length > 1;
+        if (type==="surahStartJuz") return ctx.surahStartJuzCount > 1;
+        if (type==="pageOfAyah") return ctx.pages.length > 1;
+        return true;
       }
       function gSurahEdgeOptions(s, last){
         var cgi = last ? SURAH_LAST[s] : SURAH_FIRST[s];
@@ -2071,6 +2091,7 @@
         return textOptions(cgi, shuffle(cand));
       }
       function gBuildQuestion(type, ctx){
+        if (!gTypeAllowed(type, ctx)) return null;
         if (type==="wordMeaning" || type==="asbab")
           return waBuild(type, ctx.juzList);
         var q = null, key = null, anchorKey = null;
@@ -2196,10 +2217,11 @@
                      "firstOfJuz","lastOfJuz","juzStartPage","juzEndPage","juzOfPage","wordMeaning","asbab"];
       function genGeneralQuestion(sel, round){
         var ctx = gContext(sel);
+        var types = G_TYPES.filter(function(t){ return gTypeAllowed(t, ctx); });
         var used = (round && round.used) || {};
         var anchors = (round && round.anchors) || {};
         for (var attempt=0; attempt<300; attempt++){
-          var built = gBuildQuestion(pick(G_TYPES), ctx);
+          var built = gBuildQuestion(pick(types), ctx);
           if (!built) continue;
           if (gBankUsed[built.key] || used[built.key]) continue;      // never repeat a question
           if (attempt<200 && anchors[built.anchorKey]) continue;      // spread anchors within a round

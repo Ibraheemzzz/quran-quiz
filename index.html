@@ -667,7 +667,7 @@
                   <button class="btn" id="oGClearBtn" type="button">مسح التحديد كله</button>
                 </div>
               </div>
-              <p style="color:var(--muted);line-height:1.9;margin:8px 0 0">أسئلة اللعب العام سهلة ومتنوعة من ٢١ نوعًا، وبمانع تكرار فلا يتكرر سؤال داخل المبارزة.</p>
+              <p style="color:var(--muted);line-height:1.9;margin:8px 0 0">في نمط اللعب العام الأسئلة متنوعة من ٢٣ نوعًا، وفي نمط تفسير الكلمات وأسباب النزول الأسئلة من معاني كلمات القرآن وأسباب نزول الآيات — وبمانع تكرار فلا يتكرر سؤال داخل المبارزة.</p>
             </div>
           </div>
           <div id="lobbyJuzGuest" style="display:none">
@@ -709,7 +709,7 @@
         </div>
         <div class="steps"><span class="on">١ · اختيار الأجزاء</span><span>٢ · اللعب</span></div>
         <h2 class="sec">نمط اللعب العام</h2>
-        <p class="sec-sub">عشرة أسئلة سهلة ومتنوعة من بنك ضخم يضم ٢١ نوعًا من الأسئلة مولّدة من المصحف كاملًا — أكثر من أربعين ألف سؤال محتمل: اسم سورة الآية ورقم صفحتها وجزئها ورقمها، الآية التي قبلها وبعدها، أول وآخر آية في الصفحة والسورة والجزء، عدد آيات السورة وترتيبها والسورة التي قبلها وبعدها، وصفحة بداية السورة والجزء ونهايته. ومع مانع التكرار لن يصلك أي سؤال مرتين: كل سؤال يُسجَّل فور ظهوره ولا يعود حتى يُستنفد بنك النطاق الذي اخترته كله. اختر الأجزاء التي تريد اللعب عليها — جزءًا واحدًا أو أكثر، أو المصحف كاملًا.</p>
+        <p class="sec-sub">عشرة أسئلة سهلة ومتنوعة من بنك ضخم يضم ٢٣ نوعًا من الأسئلة — أكثر من أربعين ألف سؤال محتمل، منها تفسير كلمات القرآن الكريم وأسباب نزول الآيات: اسم سورة الآية ورقم صفحتها وجزئها ورقمها، الآية التي قبلها وبعدها، أول وآخر آية في الصفحة والسورة والجزء، عدد آيات السورة وترتيبها والسورة التي قبلها وبعدها، وصفحة بداية السورة والجزء ونهايته. ومع مانع التكرار لن يصلك أي سؤال مرتين: كل سؤال يُسجَّل فور ظهوره ولا يعود حتى يُستنفد بنك النطاق الذي اخترته كله. اختر الأجزاء التي تريد اللعب عليها — جزءًا واحدًا أو أكثر، أو المصحف كاملًا.</p>
         <div class="mode-card">
           <div class="field">
             <label for="gJuzAdd">الأجزاء المشمولة في الأسئلة<span id="gSelCount"></span></label>
@@ -955,14 +955,20 @@
         return out;
       }
 
-      function genQuestion(juzKey){
+      function genQuestion(juzKey, registry){
         var gis = juzKey ? JUZ[juzKey].gis : AY.map(function(a){return a.gi;});
         var pages = juzKey ? JUZ[juzKey].pages : ALL_PAGES;
-        var types = ["firstOfPage","lastOfPage","pageOfAyah","prevAyah","nextAyah","firstOfPrev","firstOfNext","lastOfPrev","lastOfNext"];
+        var types = ["firstOfPage","lastOfPage","pageOfAyah","prevAyah","nextAyah","firstOfPrev","firstOfNext","lastOfPrev","lastOfNext","wordMeaning","asbab"];
         for (var attempt=0; attempt<60; attempt++){
           var type = pick(types);
-          var q = null;
-          if (type==="firstOfPage" || type==="lastOfPage"){
+          var q = null, qBuilt = null;
+          if (type==="wordMeaning" || type==="asbab"){
+            /* Word meanings + asbab inside the chosen juz scope (whole
+               Quran when juzKey is falsy); skipped gracefully when the
+               scope has no fresh entries or the bank is unavailable. */
+            qBuilt = waBuild(type, juzKey ? [juzKey] : null);
+            if (qBuilt) q = qBuilt.q;
+          } else if (type==="firstOfPage" || type==="lastOfPage"){
             var p = pick(pages);
             var cgi = type==="firstOfPage" ? firstGI(p) : lastGI(p);
             var cand = nearPages(p).map(function(q2){ return type==="firstOfPage" ? firstGI(q2) : lastGI(q2); });
@@ -995,7 +1001,15 @@
                 stem:{ ayah:anchor.gi }, options:o3, kind:"text", correctRef: refOf(AY[cgi2]) };
             }
           }
-          if (q) return q;
+          if (q){
+            var qKey = qBuilt ? qBuilt.key
+              : type + ":" + (q.stem.page != null ? q.stem.page : q.stem.ayah);
+            if (registry && registry.used[qKey]){ waAccept(qBuilt); continue; }
+            if (registry) registry.used[qKey] = 1;
+            q.bankKey = qKey;
+            waAccept(qBuilt);
+            return q;
+          }
         }
         return null;
       }
@@ -1152,14 +1166,14 @@
       var solo = null;
       function startSolo(){
         state.lastMode = "solo";
-        solo = { idx:0, score:0, log:[], q:null, locked:false };
+        solo = { idx:0, score:0, log:[], q:null, locked:false, used:{} };
         document.getElementById("soloJuzLbl").textContent = juzLabel(state.juz || null);
         show("scr-solo");
         nextSolo();
       }
       function nextSolo(){
         if (solo.idx >= 10){ finishSolo(); return; }
-        solo.q = genQuestion(state.juz || null);
+        solo.q = genQuestion(state.juz || null, solo);
         solo.locked = false;
         document.getElementById("soloRound").innerHTML = "السؤال <b>" + arNum(solo.idx+1) + "</b> من " + arNum(10);
         document.getElementById("soloScore").textContent = arNum(solo.score);
@@ -1168,6 +1182,7 @@
         document.getElementById("soloPrompt").textContent = solo.q.prompt;
         document.getElementById("soloStem").innerHTML = stemHTML(solo.q);
         var box = document.getElementById("soloOpts");
+        box.className = "opts" + (solo.q.kind==="asbab" || solo.q.kind==="gloss" ? " long" : "");
         box.innerHTML = optionsHTML(solo.q);
         document.getElementById("soloFb").className = "feedback";
         document.getElementById("soloNextRow").className = "nextrow";
@@ -1190,11 +1205,14 @@
         document.getElementById("soloScore").textContent = arNum(solo.score);
         document.getElementById("soloProg").style.width = ((solo.idx+1)/10*100) + "%";
         var correctOpt = q.options.filter(function(o){return o.correct;})[0];
-        var correctBody = q.kind==="page" ? ("صفحة " + arNum(correctOpt.page)) : ('<span class="quran">' + esc(dispText(AY[correctOpt.gi].text)) + "</span>");
+        var correctBody = q.kind==="page" ? ("صفحة " + arNum(correctOpt.page))
+          : (q.kind==="gloss" || q.kind==="asbab") ? esc(correctOpt.txt)
+          : ('<span class="quran">' + esc(dispText(AY[correctOpt.gi].text)) + "</span>");
         var fb = document.getElementById("soloFb");
         fb.className = "feedback show " + (ok ? "ok" : "no");
         fb.innerHTML = (ok ? "<b>أحسنت — إجابة صحيحة.</b> " : "<b>ليست الإجابة الصحيحة.</b> ")
-          + "الإجابة: " + correctBody + "<br/>الموضع: " + q.correctRef;
+          + "الإجابة: " + correctBody + "<br/>الموضع: " + q.correctRef
+          + (q.note ? "<br/>" + q.note : "");
         solo.log.push({ q:q, chosen:i, ok:ok });
         var nr = document.getElementById("soloNextRow");
         nr.className = "nextrow show";
@@ -1216,8 +1234,8 @@
           rev.innerHTML = "<h3>راجع ما أخطأت فيه (" + arNum(wrong.length) + ")</h3>" + wrong.map(function(e){
             var co = e.q.options.filter(function(o){return o.correct;})[0];
             var cho = e.q.options[e.chosen];
-            var cBody = e.q.kind==="page" ? ("صفحة " + arNum(co.page)) : esc(dispText(AY[co.gi].text));
-            var yBody = e.q.kind==="page" ? ("صفحة " + arNum(cho.page)) : esc(dispText(AY[cho.gi].text));
+            var cBody = esc(optBody(e.q, co));
+            var yBody = esc(optBody(e.q, cho));
             return '<div class="rev-item"><span class="lbl">' + esc(e.q.prompt) + '</span><br/>'
               + '<span class="lbl">إجابتك: </span><span class="yours quran">' + yBody + '</span><br/>'
               + '<span class="lbl">الصحيحة: </span><span class="right quran">' + cBody + '</span><br/>'
@@ -1237,7 +1255,7 @@
           var nm = (inp && inp.value.trim()) || PNAMES[i];
           players.push({ name:nm, color:PCOLORS[i], score:0, locked:false });
         }
-        duel = { players:players, round:0, q:null, resolved:true, left:duelCfg.seconds };
+        duel = { players:players, round:0, q:null, resolved:true, left:duelCfg.seconds, used:{} };
         document.getElementById("duelJuzLbl").textContent = juzLabel(state.juz || null);
         buildScoreboard(); buildPanels();
         show("scr-duel");
@@ -1265,14 +1283,16 @@
         stopTimers();
         if (duel.round >= 10 || duel.players.some(function(p){ return p.score>=10; })){ finishDuel(); return; }
         duel.round++;
-        duel.q = genQuestion(state.juz || null);
+        duel.q = genQuestion(state.juz || null, duel);
         duel.resolved = false;
         duel.players.forEach(function(p){ p.locked=false; });
         document.getElementById("duelRound").innerHTML = "الجولة <b>" + arNum(duel.round) + "</b> من " + arNum(10);
         document.getElementById("duelType").textContent = typeLabel(duel.q);
         document.getElementById("duelPrompt").textContent = duel.q.prompt;
         document.getElementById("duelStem").innerHTML = stemHTML(duel.q);
-        document.getElementById("duelOpts").innerHTML = optionsHTML(duel.q);
+        var dBox = document.getElementById("duelOpts");
+        dBox.className = "opts duel-opts" + (duel.q.kind==="asbab" || duel.q.kind==="gloss" ? " long" : "");
+        dBox.innerHTML = optionsHTML(duel.q);
         document.getElementById("duelBanner").className = "banner";
         duel.players.forEach(function(p, i){
           var panel = document.getElementById("panel"+i);
@@ -1481,9 +1501,15 @@
       /* The juz is chosen inside the room, by the host only. Guests enter
          without picking anything; the host's pick travels to them with the
          generated questions (and immediately, if the server relays it). */
+      function onlineUsesJuzPicker(){
+        return !!online && (online.mode === "general" || online.mode === "wa");
+      }
+      function onlineModeName(){
+        return online && online.mode === "wa" ? "تفسير كلمات وأسباب نزول" : "نمط اللعب العام";
+      }
       function onlineScopeText(){
         if (!online) return null;
-        if (online.mode === "general"){
+        if (onlineUsesJuzPicker()){
           var list = oGSelectedList();
           return list.length ? gSelLabel(list) : null;
         }
@@ -1491,17 +1517,17 @@
       }
       function updateOnlineJuzLabels(){
         if (!online) return;
-        var isGen = online.mode === "general";
+        var isPick = onlineUsesJuzPicker();
         var scope = onlineScopeText();
         var txt = scope || (online.isHost
-          ? (isGen ? "اختر أجزاء اللعب العام من داخل الغرفة" : "اختر الجزء من داخل الغرفة")
-          : (isGen ? "المضيف يختار نمط الأسئلة ونطاقها" : "الجزء يختاره المضيف"));
+          ? (isPick ? "اختر أجزاء الأسئلة من داخل الغرفة" : "اختر الجزء من داخل الغرفة")
+          : (isPick ? "المضيف يختار نمط الأسئلة ونطاقها" : "الجزء يختاره المضيف"));
         var a = document.getElementById("lobbyJuzLbl"); if (a) a.textContent = txt;
         var b = document.getElementById("oJuzLbl"); if (b) b.textContent = txt;
         var g = document.getElementById("guestJuzTxt");
         if (g) g.textContent = scope
-          ? ((isGen ? "اختار المضيف نمط اللعب العام — النطاق: " : "اختار المضيف: ") + scope + " — بانتظار أن يبدأ المبارزة.")
-          : (isGen
+          ? ((isPick ? "اختار المضيف نمط " + onlineModeName() + " — النطاق: " : "اختار المضيف: ") + scope + " — بانتظار أن يبدأ المبارزة.")
+          : (isPick
             ? "المضيف لم يختر نطاق الأسئلة بعد — سيختار نمط الأسئلة ونطاقها من داخل الغرفة ثم يبدأ المبارزة."
             : "المضيف لم يختر الجزء بعد — سيختاره من داخل الغرفة ثم يبدأ المبارزة.");
       }
@@ -1510,7 +1536,7 @@
         var s = document.getElementById("lobbyJuzSelect");
         if (s) s.value = online.juz == null ? "" : String(online.juz);
         var hs = document.getElementById("hostStart");
-        if (hs && online.isHost) hs.disabled = online.mode === "general" ? !oGSelectedList().length : (online.juz == null);
+        if (hs && online.isHost) hs.disabled = onlineUsesJuzPicker() ? !oGSelectedList().length : (online.juz == null);
       }
 
       /* ---- Online question-mode pick (host only): the training questions
@@ -1526,7 +1552,8 @@
         var ms = document.getElementById("lobbyModeSelect");
         if (ms){
           ms.innerHTML = '<option value="duel">أسئلة التدريب — التثبيت والربط بين الصفحات</option>'
-                       + '<option value="general">نمط اللعب العام — أسئلة أسهل ومتنوعة (٢١ نوعًا)</option>';
+                       + '<option value="general">نمط اللعب العام — أسئلة أسهل ومتنوعة (٢٣ نوعًا)</option>'
+                       + '<option value="wa">تفسير كلمات وأسباب نزول — معاني الكلمات وسبب نزول الآية</option>';
           ms.addEventListener("change", function(){
             if (!online || !online.isHost) return;
             online.mode = ms.value;
@@ -1590,14 +1617,14 @@
       }
       function syncOnlineModeUI(){
         if (!online) return;
-        var isGen = online.mode === "general";
+        var isPick = onlineUsesJuzPicker();
         var ms = document.getElementById("lobbyModeSelect");
         if (ms) ms.value = online.mode;
         var dp = document.getElementById("lobbyDuelPick");
-        if (dp) dp.style.display = isGen ? "none" : "";
+        if (dp) dp.style.display = isPick ? "none" : "";
         var gp = document.getElementById("lobbyGeneralPick");
-        if (gp) gp.style.display = isGen ? "" : "none";
-        if (isGen) updateOGPick();
+        if (gp) gp.style.display = isPick ? "" : "none";
+        if (isPick) updateOGPick();
       }
 
       /* ---- New online scoring: points by speed rank among correct answers,
@@ -1643,7 +1670,9 @@
         var correctIndex = -1;
         var choices = q.options.map(function(o, i){
           if (o.correct) correctIndex = i;
-          return q.kind === "page" ? String(o.page) : dispText(AY[o.gi].text);
+          return q.kind === "page" ? String(o.page)
+            : (q.kind === "gloss" || q.kind === "asbab") ? o.txt
+            : dispText(AY[o.gi].text);
         });
         var stemText, stemIsAyah = false;
         if (q.stem.page != null) stemText = "صفحة رقم " + arNum(q.stem.page);
@@ -1676,6 +1705,37 @@
                  meta: { mode: "general", stem: stemText, stemIsAyah: stemIsAyah, stemLabel: stemLabel,
                          kind: q.kind, correctRef: q.correctRef, typeLabel: typeLabel(q),
                          juzKey: jk, juzText: scopeLabel || "" } };
+      }
+
+      /* Convert a word-meaning / asbab question into the online wire
+         format; meta.mode = "wa" tells every guest's client to render the
+         pre-rendered choices as prose, and meta carries the type label
+         and the host's chosen scope, following the general pattern. */
+      function toOnlineWaQuestion(q, scopeLabel){
+        var correctIndex = -1;
+        var choices = q.options.map(function(o, i){
+          if (o.correct) correctIndex = i;
+          return optBody(q, o);
+        });
+        return { text: q.prompt, choices: choices, correctIndex: correctIndex,
+                 meta: { mode: "wa", stem: AY[q.stem.ayah].text, stemIsAyah: true, stemLabel: "",
+                         kind: q.kind, correctRef: q.correctRef, typeLabel: typeLabel(q),
+                         juzKey: null, juzText: scopeLabel || "" } };
+      }
+      /* Host-side generation for the word/asbab online mode: 10 questions
+         from the bank inside the chosen scope (sel null = whole Quran),
+         mixing both types and falling back to whichever type the scope
+         still has fresh entries for. */
+      function genOnlineWaQuestions(sel, scopeLabel){
+        var qs = [], guard = 0;
+        while (qs.length < 10 && guard < 160){
+          var type = pick(["wordMeaning", "asbab"]);
+          var built = waBuild(type, sel)
+                   || waBuild(type === "wordMeaning" ? "asbab" : "wordMeaning", sel);
+          if (built){ waAccept(built); qs.push(toOnlineWaQuestion(built.q, scopeLabel)); }
+          guard++;
+        }
+        return qs;
       }
 
       function connectOnline(roomCode){
@@ -1776,12 +1836,17 @@
             if (gq){ qs.push(toOnlineGeneralQuestion(gq, scopeLabel)); keys.push(gq.bankKey); }
             guard2++;
           }
+        } else if (online.mode === "wa"){
+          var wlist = oGSelectedList();
+          if (!wlist.length){ lobbyNotice("اختر الأجزاء أولًا — نمط تفسير الكلمات وأسباب النزول يحتاج جزءًا واحدًا على الأقل أو المصحف كاملًا."); return; }
+          if (!PD){ lobbyNotice("تعذّر تحميل بيانات تفسير الكلمات وأسباب النزول في متصفحك — جرّب نمطًا آخر."); return; }
+          qs = genOnlineWaQuestions(wlist.length === 30 ? null : wlist, gSelLabel(wlist));
         } else {
           if (online.juz == null){ lobbyNotice("اختر الجزء أولًا — اختيار الجزء يتم داخل الغرفة وبيد المضيف وحده."); return; }
           state.juz = online.juz;
-          var guard = 0;
+          var guard = 0, treg = { used:{} };
           while (qs.length < 10 && guard < 300){
-            var q = genQuestion(online.juz || null);
+            var q = genQuestion(online.juz || null, treg);
             if (q) qs.push(toOnlineQuestion(q));
             guard++;
           }
@@ -1838,10 +1903,13 @@
         if (meta.juzKey != null){ online.juz = meta.juzKey; state.juz = meta.juzKey; }
         if (meta.juzText){
           document.getElementById("oJuzLbl").textContent = meta.juzText;
-          if (meta.mode === "general") online.scopeText = meta.juzText;
+          if (meta.mode === "general" || meta.mode === "wa") online.scopeText = meta.juzText;
         }
         document.getElementById("oRound").innerHTML = "السؤال <b>" + arNum((msg.index || 0) + 1) + "</b> من " + arNum(msg.total || 10);
-        document.getElementById("oType").textContent = (meta.mode === "general" ? "نمط اللعب العام · " : "") + (meta.typeLabel || "سؤال مبارزة");
+        document.getElementById("oType").textContent =
+          (meta.mode === "general" ? "نمط اللعب العام · "
+           : meta.mode === "wa" ? "تفسير كلمات وأسباب نزول · " : "")
+          + (meta.typeLabel || "سؤال مبارزة");
         document.getElementById("oPrompt").textContent = q.text || "";
         var stem = document.getElementById("oStem");
         if (meta.stem){
@@ -1851,13 +1919,16 @@
             : '<div class="pagelabel">' + esc(meta.stemLabel || "صفحة رقم") + '</div><div class="pagenum">' + esc(String(meta.stem).replace("صفحة رقم ", "")) + "</div>";
         } else stem.style.display = "none";
         var box = document.getElementById("oOpts");
+        box.className = "opts" + (meta.kind === "gloss" || meta.kind === "asbab" ? " long" : "");
         box.innerHTML = (q.choices || []).map(function(c, i){
           var cls, body;
-          if (meta.mode === "general"){
-            /* General Play choices arrive pre-rendered by the host. */
-            cls = meta.kind === "text" ? "otext quran" : "otext";
+          if (meta.mode === "general" || meta.mode === "wa"){
+            /* General / word-asbab choices arrive pre-rendered by the host. */
+            cls = meta.kind === "text" ? "otext quran"
+                : (meta.kind === "gloss" || meta.kind === "asbab") ? "otext prose" : "otext";
             body = esc(c);
           } else if (meta.kind === "page"){ cls = "otext num"; body = arNum(c); }
+          else if (meta.kind === "gloss" || meta.kind === "asbab"){ cls = "otext prose"; body = esc(c); }
           else { cls = "otext quran"; body = esc(c); }
           return '<button type="button" class="opt" data-i="' + i + '"><span class="letter">' + (LETTERS[i] || arNum(i + 1)) + '</span><span class="' + cls + '">' + body + "</span></button>";
         }).join("");
@@ -1943,9 +2014,9 @@
         var winners = list.filter(function(x){ return x.score === top; });
         document.getElementById("resTitle").textContent = winners.length > 1 ? "تعادل في الصدارة!" : "الفائز بالمبارزة عبر الإنترنت";
         document.getElementById("resBig").textContent = winners.map(function(x){ return x.name; }).join(" و ") || "—";
-        var isGen = online && online.mode === "general";
-        document.getElementById("resSub").textContent = (isGen ? "نمط اللعب العام عبر الإنترنت" : "مبارزة عبر الإنترنت")
-          + " في " + (isGen ? (online.scopeText || "النطاق الذي اختاره المضيف") : juzLabel(state.juz || null))
+        var isPick = onlineUsesJuzPicker();
+        document.getElementById("resSub").textContent = (isPick ? onlineModeName() + " عبر الإنترنت" : "مبارزة عبر الإنترنت")
+          + " في " + (isPick ? (online.scopeText || "النطاق الذي اختاره المضيف") : juzLabel(state.juz || null))
           + " — " + arNum(top) + " نقاط للصدارة.";
         document.getElementById("resStandings").innerHTML = list.map(function(x, rank){
           return '<div class="standing' + (rank === 0 ? " first" : "") + '" style="--pc:' + PCOLORS[rank % PCOLORS.length] + '"><span>' + arNum(rank + 1) + ". " + esc(x.name) + '</span><span class="pts">' + arNum(x.score) + "</span></div>";
@@ -1972,7 +2043,7 @@
         }
         return opts.length===4 ? shuffle(opts) : null;
       }
-      /* ---- General-play question bank: 21 question types generated from the
+      /* ---- General-play question bank: 23 question types generated from the
          whole mushaf (tens of thousands of distinct questions), guarded by a
          session-wide used-question registry so no question ever repeats until
          the entire bank for the chosen scope has been exhausted. ---- */
@@ -2000,6 +2071,8 @@
         return textOptions(cgi, shuffle(cand));
       }
       function gBuildQuestion(type, ctx){
+        if (type==="wordMeaning" || type==="asbab")
+          return waBuild(type, ctx.juzList);
         var q = null, key = null, anchorKey = null;
         if (type==="firstOfJuz" || type==="lastOfJuz" || type==="juzStartPage" || type==="juzEndPage"){
           var j = pick(ctx.juzList), jz = JUZ[j];
@@ -2120,7 +2193,7 @@
       var G_TYPES = ["surahOfAyah","pageOfAyah","juzOfAyah","ayahNum","nextAyah","prevAyah",
                      "firstOfPage","lastOfPage","firstOfSurah","lastOfSurah","ayahCount","surahOrder",
                      "nextSurah","prevSurah","surahStartPage","surahStartJuz",
-                     "firstOfJuz","lastOfJuz","juzStartPage","juzEndPage","juzOfPage"];
+                     "firstOfJuz","lastOfJuz","juzStartPage","juzEndPage","juzOfPage","wordMeaning","asbab"];
       function genGeneralQuestion(sel, round){
         var ctx = gContext(sel);
         var used = (round && round.used) || {};
@@ -2132,6 +2205,7 @@
           if (attempt<200 && anchors[built.anchorKey]) continue;      // spread anchors within a round
           gBankUsed[built.key] = 1;
           used[built.key] = 1;
+          waAccept(built);
           anchors[built.anchorKey] = 1;
           built.q.bankKey = built.key;
           return built.q;
@@ -2231,6 +2305,7 @@
         document.getElementById("gPrompt").textContent = gplay.q.prompt;
         document.getElementById("gStem").innerHTML = stemHTML(gplay.q);
         var box = document.getElementById("gOpts");
+        box.className = "opts" + (gplay.q.kind==="asbab" || gplay.q.kind==="gloss" ? " long" : "");
         box.innerHTML = optionsHTML(gplay.q);
         document.getElementById("gFb").className = "feedback";
         document.getElementById("gNextRow").className = "nextrow";
@@ -2256,7 +2331,8 @@
         var fb = document.getElementById("gFb");
         fb.className = "feedback show " + (ok ? "ok" : "no");
         fb.innerHTML = (ok ? "<b>أحسنت — إجابة صحيحة.</b> " : "<b>ليست الإجابة الصحيحة.</b> ")
-          + "الإجابة: " + '<span class="quran">' + esc(optBody(q, correctOpt)) + "</span><br/>الموضع: " + q.correctRef;
+          + "الإجابة: " + '<span class="quran">' + esc(optBody(q, correctOpt)) + "</span><br/>الموضع: " + q.correctRef
+          + (q.note ? "<br/>" + q.note : "");
         gplay.log.push({ q:q, chosen:i, ok:ok });
         var nr = document.getElementById("gNextRow");
         nr.className = "nextrow show";
@@ -2301,6 +2377,7 @@
          unambiguous across the whole mushaf. */
       var PD = null;              // {g:[[gi,word,meaning]...], a:[[gi,text]...]}
       var pGlossByGi = {}, pAsbabByGi = {}, pGlossesOfWord = {}, pMeaningPool = [];
+      var pGlossAll = [], pAsbabAll = [], pGlossByJuz = {}, pAsbabByJuz = {};
       var pTextCount = {}, pTextSurahs = {}, pTextPages = {}, pPrefixCount = {};
       var pBankUsed = {};         // question key -> true, whole session
       var pplay = null;
@@ -2337,6 +2414,25 @@
             var pre = w.slice(0, Math.ceil(w.length/2)).join(" ");
             pPrefixCount[pre] = (pPrefixCount[pre] || 0) + 1;
           }
+        });
+        /* Scope indexes so word/asbab questions can be drawn inside any
+           chosen juz scope in every mode, not only per-page mode. */
+        pGlossAll = []; pAsbabAll = []; pGlossByJuz = {}; pAsbabByJuz = {};
+        Object.keys(pGlossByGi).forEach(function(k){
+          var gi = +k, j = AY[gi].juz;
+          pGlossByGi[gi].forEach(function(e, i){
+            var rec = { gi:gi, idx:i, entry:e };
+            pGlossAll.push(rec);
+            (pGlossByJuz[j] = pGlossByJuz[j] || []).push(rec);
+          });
+        });
+        Object.keys(pAsbabByGi).forEach(function(k){
+          var gi = +k, j = AY[gi].juz;
+          pAsbabByGi[gi].forEach(function(t, i){
+            var rec = { gi:gi, idx:i };
+            pAsbabAll.push(rec);
+            (pAsbabByJuz[j] = pAsbabByJuz[j] || []).push(rec);
+          });
         });
       }
       function pAsbabExcerpt(text){
@@ -2415,6 +2511,47 @@
           prompt:"ما سبب نزول هذه الآية؟",
           stem:{ ayah:gi }, options:opts, kind:"asbab", correctRef: refOf(ay),
           note:"سبب النزول كما في «أسباب النزول» للواحدي:<div class=\"asbab-full\">" + esc(full) + "</div>" };
+      }
+      /* ---- Word/asbab questions for every mode, scoped by juz ----
+         Reuses pBuildGloss/pBuildAsbab with their mutashabihat checks
+         unchanged. juzList null = whole Quran. Returns {q,key,anchorKey},
+         or null when the scope has no fresh entries of that type (the
+         caller then falls back to its other types). The caller registers
+         the key on accept via waAccept(); pBankUsed is the session-wide
+         registry, so a word/asbab question never repeats in any mode. */
+      function waPools(type, juzList){
+        if (!juzList) return [type === "wordMeaning" ? pGlossAll : pAsbabAll];
+        var byJuz = type === "wordMeaning" ? pGlossByJuz : pAsbabByJuz;
+        return juzList.map(function(j){ return byJuz[j] || []; });
+      }
+      function waCount(type, juzList){
+        if (!PD) return 0;
+        return waPools(type, juzList).reduce(function(s, p){ return s + p.length; }, 0);
+      }
+      function waBuild(type, juzList){
+        if (!PD) return null;
+        var pools = waPools(type, juzList), total = 0;
+        pools.forEach(function(p){ total += p.length; });
+        if (!total) return null;
+        for (var attempt = 0; attempt < 90; attempt++){
+          var r = Math.floor(Math.random() * total), rec = null;
+          for (var i = 0; i < pools.length; i++){
+            if (r < pools[i].length){ rec = pools[i][r]; break; }
+            r -= pools[i].length;
+          }
+          if (!rec) continue;
+          var key = (type === "wordMeaning" ? "pg:" : "pa:") + rec.gi + ":" + rec.idx;
+          if (pBankUsed[key]) continue;
+          var q = type === "wordMeaning" ? pBuildGloss(rec.gi, rec.entry)
+                                         : pBuildAsbab(rec.gi, rec.idx);
+          if (!q){ pBankUsed[key] = 1; continue; }
+          q.bankKey = key;
+          return { q:q, key:key, anchorKey:"a:" + rec.gi };
+        }
+        return null;
+      }
+      function waAccept(built){
+        if (built && /^(pg|pa):[0-9]+:[0-9]+$/.test(built.key)) pBankUsed[built.key] = 1;
       }
       /* ---- Filler builders (mutashabihat-safe) ---- */
       function pBuildNextPrev(gi, dir){

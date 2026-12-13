@@ -1126,8 +1126,7 @@
             <div class="mushaf-row">
               <button class="btn" id="mHideAll" type="button">إخفاء الكل</button>
               <button class="btn" id="mShowAll" type="button">إظهار الكل</button>
-              <button class="btn primary" id="mTasmee" type="button">وضع التسميع</button>
-              <button class="btn" id="mRevealNext" type="button" hidden>اكشف الربع التالي</button>
+              <button class="btn primary" id="mRevealNext" type="button">اكشف الربع التالي</button>
             </div>
             <p class="mushaf-summary" id="mSummary"></p>
           </div>
@@ -3599,13 +3598,13 @@
         if (first){
           document.getElementById("mMetaSurah").textContent = "سورة " + (SURAH_SHORT[first.s] || "");
           document.getElementById("mMetaJuz").textContent = "الجزء " + arNum(first.juz || "");
+          mFillSurahs(first.juz || 1);
           document.getElementById("mSurahSel").value = String(first.s);
           if (first.juz) document.getElementById("mJuzSel").value = String(first.juz);
         }
         Array.prototype.forEach.call(document.querySelectorAll(".mq-btn"), function(b){
           b.classList.toggle("on", !!mushaf.hidden[+b.getAttribute("data-mq")]);
         });
-        document.getElementById("mRevealNext").hidden = mushaf.tasmee < 0;
         mFit();
       }
       /* Shrink the page font until the longest real line fits one visual line. */
@@ -3664,11 +3663,23 @@
         show("scr-mushaf");
         mLoad(); mTimerPaint();
       }
+      var mSurahJuz = 0;
+      function mFillSurahs(juz){
+        if (!juz || juz === mSurahJuz || !JUZ[juz]) return;
+        mSurahJuz = juz;
+        var seen = {}, html = "";
+        for (var k=0;k<AY.length;k++){
+          var a = AY[k];
+          if (a.page >= JUZ[juz].minP && a.page <= JUZ[juz].maxP && !seen[a.s]){
+            seen[a.s] = 1;
+            html += '<option value="'+a.s+'">سورة ' + esc(SURAH_SHORT[a.s] || a.s) + '</option>';
+          }
+        }
+        document.getElementById("mSurahSel").innerHTML = html;
+      }
       function initMushaf(){
         if (!document.getElementById("mSurahSel")) return;
-        var sSel = document.getElementById("mSurahSel"), html = "";
-        for (var s=1;s<=114;s++) html += '<option value="'+s+'">سورة ' + esc(SURAH_SHORT[s] || s) + '</option>';
-        sSel.innerHTML = html;
+        var sSel = document.getElementById("mSurahSel");
         var jSel = document.getElementById("mJuzSel"); html = "";
         for (var j=1;j<=30;j++) html += '<option value="'+j+'">الجزء ' + ORDINALS[j-1] + '</option>';
         jSel.innerHTML = html;
@@ -3708,16 +3719,9 @@
         document.getElementById("mShowAll").addEventListener("click", function(){
           mushaf.hidden = [false,false,false,false]; mushaf.tasmee = -1; mRender();
         });
-        document.getElementById("mTasmee").addEventListener("click", function(){
-          mushaf.hidden = [true,true,true,true]; mushaf.tasmee = 0; mRender();
-          showToast("وضع التسميع: سمّع من حفظك ثم اكشف ربعًا ربعًا");
-        });
         document.getElementById("mRevealNext").addEventListener("click", function(){
-          if (mushaf.tasmee >= 0 && mushaf.tasmee < 4){
-            mushaf.hidden[mushaf.tasmee] = false; mushaf.tasmee++;
-            if (mushaf.tasmee >= 4) mushaf.tasmee = -1;
-            mRender();
-          }
+          for (var q=0;q<4;q++) if (mushaf.hidden[q]){ mushaf.hidden[q] = false; mRender(); return; }
+          showToast("كل الأرباع ظاهرة");
         });
         document.getElementById("mLines").addEventListener("click", function(e){
           var mq = e.target.closest ? e.target.closest(".mq") : null;

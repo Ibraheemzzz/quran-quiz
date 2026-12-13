@@ -3680,7 +3680,7 @@
       function initMushaf(){
         if (!document.getElementById("mSurahSel")) return;
         var sSel = document.getElementById("mSurahSel");
-        var jSel = document.getElementById("mJuzSel"); html = "";
+        var jSel = document.getElementById("mJuzSel"), html = "";
         for (var j=1;j<=30;j++) html += '<option value="'+j+'">الجزء ' + ORDINALS[j-1] + '</option>';
         jSel.innerHTML = html;
         try {

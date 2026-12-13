@@ -304,6 +304,166 @@
       .loading .spin{ width:44px; height:44px; margin:0 auto 14px; border-radius:50%; border:4px solid var(--line); border-top-color:var(--gold-bright); animation:sp 1s linear infinite; }
       @keyframes sp{ to{ transform:rotate(360deg);} }
       @media (prefers-reduced-motion: reduce){ .loading .spin{ animation:none; } }
+
+      /* ===== v2 UI: compact hero, floating/bottom nav, bento, radio cards,
+         segmented control, hover lift, scroll-edge fade, OTP, avatars,
+         toast, progress ring ===== */
+      .hero-in{ padding:16px 16px 14px; }
+      .hero h1{ font-size:clamp(1.55rem,4.5vw,2.3rem); margin:4px 0 2px; }
+      .hero p{ font-size:.92rem; line-height:1.75; max-width:760px; }
+      .hero .verse{ margin-top:6px; font-size:clamp(.98rem,2.6vw,1.15rem); line-height:1.8; }
+      .hero .orn svg{ width:18px; height:18px; }
+      @media (max-width:560px){ .hero p{ display:none; } .hero-in{ padding:12px 12px 10px; } }
+      @media (min-width:1400px){ .hero-in{ padding-top:20px; padding-bottom:16px; } }
+
+      .sidenav{ transition:transform .35s ease, opacity .35s ease; will-change:transform; }
+      .nav-short{ display:none; }
+      /* Phones/tablets: floating bottom navigation pill */
+      @media (max-width:1023px){
+        .sidenav{
+          position:fixed; top:auto; bottom:calc(10px + env(safe-area-inset-bottom,0px));
+          inset-inline:10px; z-index:80; border:1px solid var(--line); border-radius:999px;
+          padding:6px; box-shadow:0 14px 34px rgba(9,45,30,.22);
+          background:color-mix(in srgb, var(--surface) 92%, transparent);
+          backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+        }
+        .sidenav.nav-hide{ transform:translateY(calc(100% + 22px)); opacity:0; pointer-events:none; }
+        .nav-item{ border-radius:999px; padding:7px 2px; font-size:.72rem; }
+        .nav-item .nav-txt{ display:none; }
+        .nav-item .nav-short{ display:block; }
+        body{ padding-bottom:96px; }
+      }
+      /* Desktop: floating sidebar card */
+      @media (min-width:1024px){
+        .sidenav{
+          top:16px; background:var(--surface); border:1px solid var(--line);
+          border-radius:20px; box-shadow:var(--shadow); padding:16px 12px;
+        }
+        .sidenav.nav-hide{ transform:translateX(24px); opacity:.25; }
+      }
+      @media print{ .sidenav{ display:none !important; } }
+
+      /* Hover lift */
+      .mode-card,.bento-tile,.nav-item,.opt{ transition:transform .18s ease, box-shadow .18s ease, border-color .15s ease, background .15s ease; }
+      @media (hover:hover){
+        .mode-card:hover,.bento-tile:hover{ transform:translateY(-3px); box-shadow:0 14px 30px rgba(9,45,30,.14); }
+        .opt:hover:not(:disabled){ transform:translateY(-1px); }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .mode-card,.bento-tile,.nav-item,.opt,.sidenav{ transition:none; }
+      }
+
+      /* Bento grid (home) */
+      .bento{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:18px auto 0; max-width:860px; }
+      .bento-tile{
+        font-family:inherit; text-align:right; cursor:pointer; color:var(--ink);
+        background:var(--surface); border:1px solid var(--line); border-radius:18px;
+        padding:16px; box-shadow:0 2px 8px rgba(9,45,30,.05); min-height:104px;
+        display:flex; flex-direction:column; gap:4px; justify-content:flex-end;
+      }
+      .bento-tile b{ font-family:"Amiri",serif; font-size:1.22rem; color:var(--emerald); line-height:1.5; }
+      .bento-tile span{ color:var(--muted); font-size:.86rem; line-height:1.7; }
+      .bento-tile.wide{ grid-column:1 / -1; background:linear-gradient(150deg,var(--bg-band),var(--bg-band2)); border-color:var(--gold-bright); }
+      .bento-tile.wide b{ color:#fdf8ea; } .bento-tile.wide span{ color:#cfdcc9; }
+      .bento-tile.tall{ grid-row:span 2; }
+      @media (min-width:760px){ .bento{ grid-template-columns:repeat(4,1fr); } .bento-tile.wide{ grid-column:span 2; } }
+
+      /* Radio cards */
+      .radio-cards{ display:grid; gap:10px; }
+      .radio-card{
+        font-family:inherit; text-align:right; cursor:pointer; width:100%;
+        background:var(--surface); color:var(--ink); border:1.5px solid var(--line);
+        border-radius:14px; padding:13px 15px; display:flex; gap:11px; align-items:flex-start;
+      }
+      .radio-card .rc-dot{
+        flex:none; width:20px; height:20px; margin-top:3px; border-radius:50%;
+        border:2px solid var(--line); display:grid; place-items:center;
+      }
+      .radio-card .rc-dot::after{ content:""; width:10px; height:10px; border-radius:50%; background:transparent; }
+      .radio-card b{ display:block; line-height:1.7; }
+      .radio-card span{ color:var(--muted); font-size:.87rem; line-height:1.75; }
+      .radio-card.on{ border-color:var(--emerald); background:var(--emerald-soft); }
+      .radio-card.on .rc-dot{ border-color:var(--emerald); }
+      .radio-card.on .rc-dot::after{ background:var(--emerald); }
+
+      /* Segmented control */
+      .segmented{
+        display:flex; gap:4px; background:var(--surface-2); border:1px solid var(--line);
+        border-radius:999px; padding:4px; flex-wrap:wrap;
+      }
+      .segmented button{
+        flex:1 1 auto; font-family:inherit; font-weight:800; font-size:.88rem; cursor:pointer;
+        background:none; border:none; border-radius:999px; padding:8px 10px; color:var(--muted); min-height:38px;
+      }
+      .segmented button.on{ background:var(--emerald); color:#fff; box-shadow:0 3px 10px rgba(9,45,30,.25); }
+      @media (prefers-color-scheme: dark){ .segmented button.on{ color:#08120d; } }
+
+      /* Scroll-edge fade */
+      .chips,.review,.lobby-list{
+        -webkit-mask-image:linear-gradient(180deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);
+        mask-image:linear-gradient(180deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);
+      }
+
+      /* OTP room-code input */
+      .otp{ display:flex; gap:8px; direction:ltr; }
+      .otp input{
+        width:52px; height:58px; text-align:center; font-family:inherit; font-size:1.5rem; font-weight:900;
+        border:1.5px solid var(--line); border-radius:14px; background:var(--surface); color:var(--ink);
+        text-transform:uppercase; padding:0;
+      }
+      .otp input:focus{ outline:2px solid var(--gold-bright); border-color:var(--gold-bright); }
+      @media (max-width:420px){ .otp input{ width:44px; height:52px; } }
+
+      /* Avatar group + presence */
+      .avatar-group{ display:flex; justify-content:center; margin:8px 0 2px; direction:ltr; }
+      .avatar{
+        width:42px; height:42px; border-radius:50%; display:grid; place-items:center; position:relative;
+        font-weight:900; color:#fff; border:2.5px solid var(--surface); margin-inline-start:-10px;
+        font-size:1.02rem; flex:none;
+      }
+      .avatar:first-child{ margin-inline-start:0; }
+      .avatar .presence{
+        position:absolute; bottom:-1px; inset-inline-end:-1px; width:12px; height:12px; border-radius:50%;
+        background:var(--good); border:2px solid var(--surface);
+      }
+      .avatar .presence.off{ background:var(--bad); }
+      .lobby-p .avatar{ width:36px; height:36px; margin:0; font-size:.92rem; }
+      .score-chip.out{ opacity:.45; }
+      .score-chip.turn{ box-shadow:0 0 0 2px var(--gold-bright) inset; }
+      .turn-banner{
+        display:none; text-align:center; font-weight:900; line-height:1.9; margin:0 0 12px;
+        background:var(--gold-soft); border:1px solid var(--gold-bright); color:var(--gold);
+        border-radius:14px; padding:10px 14px;
+      }
+      .turn-banner.show{ display:block; }
+
+      /* Progress ring */
+      .ring-wrap{ position:relative; width:46px; height:46px; flex:none; }
+      .ring-wrap svg{ transform:rotate(-90deg); }
+      .ring-wrap .ring-bg{ stroke:var(--surface-2); }
+      .ring-wrap .ring-fg{ stroke:var(--gold-bright); transition:stroke-dashoffset .12s linear; }
+      .ring-wrap.low .ring-fg{ stroke:var(--bad); }
+      .ring-wrap .ring-num{
+        position:absolute; inset:0; display:grid; place-items:center;
+        font-weight:900; font-size:.82rem;
+      }
+
+      /* Toast */
+      .toasts{
+        position:fixed; bottom:calc(104px + env(safe-area-inset-bottom,0px)); inset-inline:0; z-index:120;
+        display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none; padding:0 14px;
+      }
+      @media (min-width:1024px){ .toasts{ bottom:26px; } }
+      .toast{
+        background:var(--bg-band); color:#f3ecd9; border:1px solid var(--gold-bright);
+        border-radius:999px; padding:10px 20px; font-weight:800; font-size:.92rem; line-height:1.8;
+        box-shadow:0 14px 34px rgba(0,0,0,.28); max-width:92vw; text-align:center;
+        animation:toast-in .3s ease;
+      }
+      .toast.err{ background:#5c1a14; border-color:var(--bad); }
+      @keyframes toast-in{ from{ opacity:0; transform:translateY(10px);} to{ opacity:1; transform:none;} }
+      @media (prefers-reduced-motion: reduce){ .toast{ animation:none; } }
+
       footer{ text-align:center; color:var(--muted); font-size:.85rem; line-height:2; margin-top:34px; }
 
       /* ===== Site navigation: sidebar on desktop, tab bar on phones ===== */
@@ -447,27 +607,27 @@
       <div class="nav-head">أنماط الموقع</div>
       <button type="button" class="nav-item on" id="navHome" data-nav="home">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 3l9 8.5"/><path d="M5.5 10v10h13V10"/></svg>
-        <span class="nav-txt"><span>الرئيسية — اختيار الجزء</span><span class="nav-desc">اختر الجزء الذي تريد تثبيته من المصحف</span></span>
+        <span class="nav-short">الرئيسية</span><span class="nav-txt"><span>الرئيسية — اختيار الجزء</span><span class="nav-desc">اختر الجزء الذي تريد تثبيته من المصحف</span></span>
       </button>
       <button type="button" class="nav-item" id="navTrain" data-nav="train">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
-        <span class="nav-txt"><span>التدريب والمبارزة</span><span class="nav-desc">تدريب فردي، أو مبارزة أصدقاء على نفس الجهاز</span></span>
+        <span class="nav-short">التدريب</span><span class="nav-txt"><span>التدريب والمبارزة</span><span class="nav-desc">تدريب فردي، أو مبارزة أصدقاء على نفس الجهاز</span></span>
       </button>
       <button type="button" class="nav-item" id="navGeneral" data-nav="general">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>
-        <span class="nav-txt"><span>نمط اللعب العام</span><span class="nav-desc">أسئلة سهلة من أجزاء تختارها أنت</span></span>
+        <span class="nav-short">العام</span><span class="nav-txt"><span>نمط اللعب العام</span><span class="nav-desc">أسئلة سهلة من أجزاء تختارها أنت</span></span>
       </button>
       <button type="button" class="nav-item" id="navPage" data-nav="page">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h13v17H6z"/><path d="M6 3.5A2.5 2.5 0 0 0 3.5 6v12A2.5 2.5 0 0 0 6 20.5"/><path d="M9.5 8h6M9.5 12h6"/></svg>
-        <span class="nav-txt"><span>أسئلة كل صفحة</span><span class="nav-desc">معاني الكلمات — سؤال لكل آية</span></span>
+        <span class="nav-short">الصفحة</span><span class="nav-txt"><span>أسئلة كل صفحة</span><span class="nav-desc">معاني الكلمات — سؤال لكل آية</span></span>
       </button>
       <button type="button" class="nav-item" id="navSard" data-nav="sard">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.2C10 4.7 7.4 4.2 4 4.2v13.6c3.4 0 6 .5 8 2 2-1.5 4.6-2 8-2V4.2c-3.4 0-6 .5-8 2Z"/><path d="M12 6.2v13.6"/></svg>
-        <span class="nav-txt"><span>نمط السرد</span><span class="nav-desc">اسرد من حفظك وراجع نفسك بأمانة</span></span>
+        <span class="nav-short">السرد</span><span class="nav-txt"><span>نمط السرد</span><span class="nav-desc">اسرد من حفظك وراجع نفسك بأمانة</span></span>
       </button>
       <button type="button" class="nav-item" id="navOnline" data-nav="online">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9Z"/></svg>
-        <span class="nav-txt"><span>مبارزة عبر الإنترنت</span><span class="nav-desc">غرف بكود — كل لاعب على جهازه</span></span>
+        <span class="nav-short">أونلاين</span><span class="nav-txt"><span>مبارزة عبر الإنترنت</span><span class="nav-desc">غرف بكود — كل لاعب على جهازه</span></span>
       </button>
     </nav>
 
@@ -489,6 +649,13 @@
           </div>
           <div class="pick-info" id="juzInfo"></div>
           <button class="btn primary big" id="juzGo" type="button">متابعة — اختيار نمط التدريب</button>
+        </div>
+        <div class="bento" aria-label="أنماط الموقع">
+          <button type="button" class="bento-tile wide" data-bento="online"><b>مبارزة عبر الإنترنت</b><span>غرف بكود من أجهزة مختلفة — ومنها نمط «سؤال لكل شخص» الإقصائي</span></button>
+          <button type="button" class="bento-tile" data-bento="train"><b>التدريب والمبارزة</b><span>فردي أو أصدقاء على نفس الجهاز</span></button>
+          <button type="button" class="bento-tile" data-bento="general"><b>اللعب العام</b><span>أسئلة سهلة متنوعة من أجزاء تختارها</span></button>
+          <button type="button" class="bento-tile" data-bento="page"><b>أسئلة كل صفحة</b><span>معاني الكلمات — سؤال لكل آية</span></button>
+          <button type="button" class="bento-tile" data-bento="sard"><b>نمط السرد</b><span>اسرد من حفظك وراجع نفسك بأمانة</span></button>
         </div>
       </section>
 
@@ -533,7 +700,10 @@
                 <option value="15">١٥ ثانية</option>
                 <option value="20" selected>٢٠ ثانية</option>
                 <option value="30">٣٠ ثانية</option>
+                <option value="45">٤٥ ثانية</option>
+                <option value="60">دقيقة كاملة</option>
               </select>
+              <div class="segmented" id="segDuelTimer" role="group" aria-label="وقت السؤال" style="margin-top:8px"></div>
             </div>
             <p style="margin-bottom:14px">الفوز: أول من يبلغ ١٠ نقاط، أو صاحب أعلى نقاط بعد ١٠ جولات.</p>
             <button class="btn gold big" id="startDuel" type="button">ابدأ المبارزة</button>
@@ -572,12 +742,21 @@
                 <option value="15">١٥ ثانية</option>
                 <option value="20" selected>٢٠ ثانية</option>
                 <option value="30">٣٠ ثانية</option>
+                <option value="45">٤٥ ثانية</option>
+                <option value="60">دقيقة كاملة</option>
               </select>
+              <div class="segmented" id="segOnlineTimer" role="group" aria-label="وقت السؤال" style="margin-top:8px"></div>
             </div>
             <button class="btn primary big" id="createRoom" type="button">أنشئ غرفة جديدة</button>
             <div class="or-line">أو انضم إلى غرفة</div>
             <div class="joinrow">
-              <input type="text" id="ocode" placeholder="كود الغرفة" maxlength="4" dir="ltr" aria-label="كود الغرفة" />
+              <div class="otp" id="otpBoxes" dir="ltr" aria-label="كود الغرفة من أربعة أحرف">
+                <input type="text" maxlength="1" autocomplete="one-time-code" aria-label="الحرف الأول" />
+                <input type="text" maxlength="1" aria-label="الحرف الثاني" />
+                <input type="text" maxlength="1" aria-label="الحرف الثالث" />
+                <input type="text" maxlength="1" aria-label="الحرف الرابع" />
+              </div>
+              <input type="hidden" id="ocode" value="" />
               <button class="btn gold" id="joinRoom" type="button">انضم</button>
             </div>
             <div class="notice err" id="onlineErr" role="alert"></div>
@@ -609,6 +788,7 @@
         <div class="game-top">
           <span class="chip" id="duelRound">الجولة <b>١</b> من ١٠</span>
           <span class="chip" id="duelJuzLbl"></span>
+<span class="ring-wrap" id="duelRing" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 46 46"><circle class="ring-bg" cx="23" cy="23" r="19" fill="none" stroke-width="5"/><circle class="ring-fg" cx="23" cy="23" r="19" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="0"/></svg><span class="ring-num" id="duelRingNum"></span></span>
           <span class="chip">المتبقي <b id="duelSecs">٢٠</b> ث</span>
           <button class="btn" id="quitDuel" type="button">إنهاء</button>
         </div>
@@ -636,15 +816,21 @@
           <div class="roomcode" id="roomCode" dir="ltr">----</div>
           <p style="color:var(--muted);line-height:1.9;margin:4px 0 0">يدخل أصدقاؤك من أجهزتهم إلى هذا الموقع، يختارون «مبارزة عبر الإنترنت» ويدخلون الكود — دون اختيار أي نمط أو جزء؛ اختيار نمط الأسئلة ونطاقها يتم هنا داخل الغرفة وبيد المضيف وحده، ويلعب الجميع بنفس النمط الذي يختاره.</p>
           <h3 style="font-family:'Amiri',serif;color:var(--emerald);margin:20px 0 4px">اللاعبون في الغرفة</h3>
+          <div class="avatar-group" id="lobbyAvatars" aria-hidden="true"></div>
           <div class="lobby-list" id="lobbyPlayers"></div>
           <p id="lobbyScoreRule" style="color:var(--muted);line-height:1.9;margin:10px 0 0"></p>
           <div class="notice info" id="lobbyNotice"></div>
           <div id="lobbyJuzHost" style="display:none">
             <h3 style="font-family:'Amiri',serif;color:var(--emerald);margin:20px 0 4px">إعدادات المبارزة — للمضيف فقط</h3>
             <p style="color:var(--muted);line-height:1.9;margin:0 0 12px">اختر نمط الأسئلة ونطاقها. الضيوف دخلوا الغرفة دون أي اختيار، وسيبدأ الجميع على ما تختاره أنت هنا — واختيارك يصلهم مع الأسئلة نفسها.</p>
-            <div class="field" style="max-width:480px;margin:0 auto 14px;text-align:right">
-              <label for="lobbyModeSelect">نمط الأسئلة</label>
-              <select class="sel big" id="lobbyModeSelect"></select>
+            <div class="field" style="max-width:560px;margin:0 auto 14px;text-align:right">
+              <label>نمط الأسئلة</label>
+              <div class="radio-cards" id="lobbyModeCards" role="radiogroup" aria-label="نمط الأسئلة"></div>
+              <select class="sel big" id="lobbyModeSelect" style="display:none" aria-hidden="true" tabindex="-1"></select>
+            </div>
+            <div class="field" style="max-width:560px;margin:0 auto 14px;text-align:right">
+              <label>وقت السؤال الواحد</label>
+              <div class="segmented" id="segLobbyTimer" role="group" aria-label="وقت السؤال"></div>
             </div>
             <div id="lobbyDuelPick">
               <div class="field" style="max-width:480px;margin:0 auto;text-align:right">
@@ -683,12 +869,14 @@
         <div class="game-top">
           <span class="chip" id="oRound">السؤال <b>١</b> من ١٠</span>
           <span class="chip" id="oJuzLbl"></span>
+<span class="ring-wrap" id="oRing" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 46 46"><circle class="ring-bg" cx="23" cy="23" r="19" fill="none" stroke-width="5"/><circle class="ring-fg" cx="23" cy="23" r="19" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="0"/></svg><span class="ring-num" id="oRingNum"></span></span>
           <span class="chip">المتبقي <b id="oSecs">٢٠</b> ث</span>
           <span class="chip"><span class="conn-dot" id="oDot"></span> <span id="oConn">متصل</span></span>
           <button class="btn" id="quitOnline" type="button">مغادرة</button>
         </div>
         <div class="timerbar" id="oTimerBar"><i></i></div>
         <div class="scoreboard" id="oBoard"></div>
+        <div class="turn-banner" id="oTurnBanner" role="status"></div>
         <p id="oScoreRule" style="color:var(--muted);line-height:1.8;margin:2px 0 10px;text-align:center;font-size:.92rem"></p>
         <div class="qcard">
           <span class="qtype" id="oType"></span>
@@ -847,6 +1035,11 @@
         </div>
         <div class="standings" id="resStandings"></div>
         <div class="review" id="resReview"></div>
+        <div class="actions" id="resOnlineActions" style="display:none">
+          <button class="btn gold" id="resRoom" type="button">العودة إلى الغرفة — جولة جديدة</button>
+          <button class="btn" id="resLeaveRoom" type="button">مغادرة الغرفة</button>
+        </div>
+        <p id="resRoomWait" style="display:none;text-align:center;color:var(--muted);line-height:1.9">بانتظار أن يعيد المضيف الجميع إلى الغرفة لجولة جديدة…</p>
         <div class="actions">
           <button class="btn primary" id="resAgain" type="button">جولة جديدة</button>
           <button class="btn" id="resMode" type="button">تغيير النمط</button>
@@ -860,6 +1053,7 @@
       </footer>
     </main>
     </div>
+    <div class="toasts" id="toasts" aria-live="polite"></div>
 
     <script>
       "use strict";
@@ -1307,6 +1501,7 @@
         var bar = document.getElementById("timerBar");
         var fill = bar.querySelector("i");
         document.getElementById("duelSecs").textContent = arNum(duel.left);
+        setRing("duelRing", 1, duel.left);
         bar.classList.remove("low");
         fill.style.transition = "none"; fill.style.width = "100%";
         var started = Date.now(), total = duelCfg.seconds*1000;
@@ -1315,6 +1510,7 @@
           var remain = Math.max(0, total - elapsed);
           duel.left = Math.ceil(remain/1000);
           document.getElementById("duelSecs").textContent = arNum(duel.left);
+          setRing("duelRing", remain/total, duel.left);
           fill.style.transition = "width .12s linear";
           fill.style.width = (remain/total*100) + "%";
           if (remain <= 3000) bar.classList.add("low");
@@ -1420,6 +1616,7 @@
           if (typeof p === "string") return { id: null, name: p, host: false };
           return { id: (p.playerId != null ? p.playerId : (p.id != null ? p.id : null)),
                    name: (p.name || "لاعب"),
+                   connected: p.connected !== false,
                    host: !!(p.host || p.isHost || p.youAreHost) };
         });
       }
@@ -1473,18 +1670,37 @@
       function renderOBoard(){
         if (!online) return;
         document.getElementById("oBoard").innerHTML = online.players.map(function(p, i){
-          return '<div class="score-chip" style="--pc:' + PCOLORS[i % PCOLORS.length] + '"><span>' + esc(p.name) + '</span><span class="pts">' + arNum(playerScore(p, i)) + "</span></div>";
+          var out = online.elimMode && online.aliveIds && p.id != null && online.aliveIds.indexOf(String(p.id)) < 0
+                    && online.aliveIds.indexOf(p.id) < 0;
+          var turn = online.elimMode && online.turnPlayerId != null && String(p.id) === String(online.turnPlayerId);
+          return '<div class="score-chip' + (out ? " out" : "") + (turn ? " turn" : "")
+            + '" style="--pc:' + PCOLORS[i % PCOLORS.length] + '"><span>' + esc(p.name)
+            + (out ? " — خرج" : turn ? " — دوره" : "")
+            + '</span><span class="pts" data-pts="' + playerScore(p, i) + '">' + arNum(playerScore(p, i)) + "</span></div>";
         }).join("");
+        Array.prototype.forEach.call(document.querySelectorAll("#oBoard .pts"), function(el){
+          countUp(el, +el.getAttribute("data-pts"));
+        });
         renderOScoreRules();
       }
       function renderLobby(){
         if (!online) return;
         document.getElementById("roomCode").textContent = online.room || "----";
+        var av = document.getElementById("lobbyAvatars");
+        if (av) av.innerHTML = online.players.map(function(p, i){
+          var initial = esc((p.name || "؟").trim().charAt(0) || "؟");
+          return '<span class="avatar" style="background:' + PCOLORS[i % PCOLORS.length] + '">' + initial
+            + '<span class="presence' + (p.connected === false ? " off" : "") + '"></span></span>';
+        }).join("");
         document.getElementById("lobbyPlayers").innerHTML = online.players.map(function(p, i){
           var tags = "";
           if (p.host) tags += '<span class="tag">المضيف</span>';
           if (online.playerId != null && p.id != null && String(p.id) === String(online.playerId)) tags += '<span class="tag me">أنت</span>';
-          return '<div class="lobby-p" style="--pc:' + PCOLORS[i % PCOLORS.length] + '"><span>' + esc(p.name) + "</span>" + tags + "</div>";
+          var initial = esc((p.name || "؟").trim().charAt(0) || "؟");
+          return '<div class="lobby-p" style="--pc:' + PCOLORS[i % PCOLORS.length] + '">'
+            + '<span class="avatar" style="background:' + PCOLORS[i % PCOLORS.length] + '">' + initial
+            + '<span class="presence' + (p.connected === false ? " off" : "") + '"></span></span>'
+            + "<span>" + esc(p.name) + "</span>" + tags + "</div>";
         }).join("") || '<p style="color:var(--muted)">جارٍ الاتصال…</p>';
         document.getElementById("hostStart").style.display = online.isHost ? "" : "none";
         document.getElementById("guestWait").style.display = online.isHost ? "none" : "";
@@ -1500,10 +1716,13 @@
          without picking anything; the host's pick travels to them with the
          generated questions (and immediately, if the server relays it). */
       function onlineUsesJuzPicker(){
-        return !!online && (online.mode === "general" || online.mode === "words");
+        return !!online && (online.mode === "general" || online.mode === "words" || online.mode === "elimination");
       }
       function onlineModeName(){
-        return online && online.mode === "words" ? "تفسير كلمات" : "نمط اللعب العام";
+        if (!online) return "نمط اللعب العام";
+        if (online.mode === "words") return "تفسير كلمات";
+        if (online.mode === "elimination") return "سؤال لكل شخص — إقصائي";
+        return "نمط اللعب العام";
       }
       function onlineScopeText(){
         if (!online) return null;
@@ -1551,7 +1770,27 @@
         if (ms){
           ms.innerHTML = '<option value="duel">أسئلة التدريب — التثبيت والربط بين الصفحات</option>'
                        + '<option value="general">نمط اللعب العام — أسئلة أسهل ومتنوعة (٢٢ نوعًا)</option>'
-                       + '<option value="words">تفسير كلمات — معاني كلمات القرآن الكريم</option>';
+                       + '<option value="words">تفسير كلمات — معاني كلمات القرآن الكريم</option>'
+                       + '<option value="elimination">سؤال لكل شخص — إقصائي: أول من يخطئ يخرج</option>';
+          var cards = document.getElementById("lobbyModeCards");
+          if (cards){
+            var defs = [
+              ["duel", "أسئلة التدريب", "التثبيت والربط بين الصفحات — من جزء واحد يختاره المضيف"],
+              ["general", "نمط اللعب العام", "أسئلة أسهل ومتنوعة من ٢٢ نوعًا — من أجزاء يختارها المضيف"],
+              ["words", "تفسير كلمات", "معاني كلمات القرآن الكريم من «الميسر في غريب القرآن»"],
+              ["elimination", "سؤال لكل شخص — إقصائي", "كل لاعب يجيب بدوره، أول من يخطئ أو تنتهي مهلته يخرج، والبداية عشوائية حتى يبقى فائز واحد"]
+            ];
+            cards.innerHTML = defs.map(function(d){
+              return '<button type="button" class="radio-card" role="radio" aria-checked="false" data-mode="' + d[0] + '">'
+                + '<span class="rc-dot"></span><span><b>' + d[1] + "</b><span>" + d[2] + "</span></span></button>";
+            }).join("");
+            cards.addEventListener("click", function(e){
+              var b = e.target.closest(".radio-card");
+              if (!b || !online || !online.isHost) return;
+              ms.value = b.getAttribute("data-mode");
+              ms.dispatchEvent(new Event("change", { bubbles: true }));
+            });
+          }
           ms.addEventListener("change", function(){
             if (!online || !online.isHost) return;
             online.mode = ms.value;
@@ -1618,6 +1857,14 @@
         var isPick = onlineUsesJuzPicker();
         var ms = document.getElementById("lobbyModeSelect");
         if (ms) ms.value = online.mode;
+        Array.prototype.forEach.call(document.querySelectorAll("#lobbyModeCards .radio-card"), function(b){
+          var on = b.getAttribute("data-mode") === online.mode;
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-checked", on ? "true" : "false");
+        });
+        var hs2 = document.getElementById("hostStart");
+        if (hs2) hs2.textContent = online.mode === "elimination"
+          ? "ابدأ الإقصائي — سؤال لكل شخص" : "ابدأ المبارزة — ١٠ أسئلة";
         var dp = document.getElementById("lobbyDuelPick");
         if (dp) dp.style.display = isPick ? "none" : "";
         var gp = document.getElementById("lobbyGeneralPick");
@@ -1642,7 +1889,9 @@
       }
       function renderOScoreRules(){
         if (!online) return;
-        var t = scoreRuleText(online.players.length);
+        var t = online.mode === "elimination"
+          ? "نمط إقصائي: كل لاعب يجيب على سؤاله بدوره، والبداية عشوائية. أول من يخطئ أو تنتهي مهلته يخرج من اللعبة، ويستمر الدور حتى يبقى فائز واحد."
+          : scoreRuleText(online.players.length);
         var a = document.getElementById("lobbyScoreRule"); if (a) a.textContent = t;
         var b = document.getElementById("oScoreRule"); if (b) b.textContent = t;
       }
@@ -1782,7 +2031,7 @@
         online = { ws: null, name: myName(), room: null, playerId: null, isHost: false,
                    players: [], scoreMap: {}, scoreByName: {}, answered: false, myChoice: null,
                    intentional: false, reconnects: 0, pendingAction: null, started: false, juz: null,
-                   mode: "duel", gSel: {}, scopeText: "" };
+                   mode: "duel", gSel: {}, scopeText: "", version: 0, aliveIds: null, turnPlayerId: null, elimMode: false };
       }
       function createRoom(){
         hideOnlineError();
@@ -1831,6 +2080,30 @@
             if (gq){ qs.push(toOnlineGeneralQuestion(gq, scopeLabel)); keys.push(gq.bankKey); }
             guard2++;
           }
+        } else if (online.mode === "elimination"){
+          var elist = oGSelectedList();
+          if (!elist.length){ lobbyNotice("اختر الأجزاء أولًا — النمط الإقصائي يحتاج جزءًا واحدًا على الأقل أو المصحف كاملًا."); return; }
+          if (online.version && online.version < 2){
+            lobbyNotice("خادم المبارزة الحالي لا يدعم النمط الإقصائي بعد — يحتاج تحديثًا."); return;
+          }
+          var esel = elist.length === 30 ? null : elist;
+          var escope = gSelLabel(elist);
+          var ereg = { used: {}, anchors: {} }, ekeys = [], eguard = 0;
+          while (qs.length < 60 && eguard < 400){
+            var eq = genGeneralQuestion(esel, ereg);
+            if (!eq){
+              gBankUsed = {};
+              ereg.used = {}; ereg.anchors = {};
+              ekeys.forEach(function(k){ gBankUsed[k] = 1; ereg.used[k] = 1; });
+              eq = genGeneralQuestion(esel, ereg);
+            }
+            if (eq){
+              var conv = toOnlineGeneralQuestion(eq, escope);
+              conv.meta.mode = "elimination";
+              qs.push(conv); ekeys.push(eq.bankKey);
+            }
+            eguard++;
+          }
         } else if (online.mode === "words"){
           var wlist = oGSelectedList();
           if (!wlist.length){ lobbyNotice("اختر الأجزاء أولًا — نمط تفسير الكلمات يحتاج جزءًا واحدًا على الأقل أو المصحف كاملًا."); return; }
@@ -1848,13 +2121,14 @@
         }
         if (qs.length < 10){ lobbyNotice("تعذّر توليد الأسئلة — حاول مرة أخرى."); return; }
         online.ws.send(JSON.stringify({ type: "questions", questions: qs }));
-        online.ws.send(JSON.stringify({ type: "start", settings: { rounds: 10, secondsPerQuestion: onlineCfg.seconds } }));
+        online.ws.send(JSON.stringify({ type: "start", settings: { rounds: qs.length, secondsPerQuestion: onlineCfg.seconds, mode: online.mode === "elimination" ? "elimination" : "classic" } }));
         lobbyNotice("بدأت المبارزة…");
       }
 
       function handleOnlineMsg(msg){
         if (!online || !msg || !msg.type) return;
         if (msg.type === "created" || msg.type === "joined"){
+          if (msg.version) online.version = msg.version;
           online.room = msg.room || online.room;
           if (msg.playerId != null) online.playerId = msg.playerId;
           online.isHost = !!msg.youAreHost;
@@ -1863,6 +2137,20 @@
           lobbyNotice("");
           renderLobby(); renderOBoard();
           if (!online.started) show("scr-lobby");
+        } else if (msg.type === "lobby"){
+          /* Host brought everyone back: same room, replay with any mode. */
+          online.started = false;
+          online.elimMode = false;
+          online.aliveIds = null;
+          online.turnPlayerId = null;
+          online.scoreMap = {}; online.scoreByName = {};
+          if (msg.players) online.players = normPlayers(msg.players);
+          document.getElementById("resOnlineActions").style.display = "none";
+          document.getElementById("resRoomWait").style.display = "none";
+          lobbyNotice("عدتم إلى الغرفة — يمكن للمضيف تغيير النمط أو النطاق أو الوقت وبدء جولة جديدة دون خروج أحد.");
+          showToast("عدتم إلى الغرفة — جولة جديدة؟");
+          renderLobby(); renderOBoard();
+          show("scr-lobby");
         } else if (msg.type === "room"){
           if (msg.room) online.room = msg.room;
           if (msg.players) online.players = normPlayers(msg.players);
@@ -1883,6 +2171,8 @@
           finishOnline(msg);
         } else if (msg.type === "error"){
           var m = msg.message || "حدث خطأ من الخادم.";
+          if (m === "wrong answer" || m === "not your turn" || m === "already answered") return;
+          showToast(m, true);
           if (document.getElementById("scr-ogame").classList.contains("active")) oNotice(m);
           else if (document.getElementById("scr-lobby").classList.contains("active")) lobbyNotice(m);
           else showOnlineError(m);
@@ -1894,17 +2184,34 @@
         var q = msg.q || {};
         var meta = q.meta || {};
         online.answered = false; online.myChoice = null;
+        online.elimMode = msg.mode === "elimination" || meta.mode === "elimination";
+        if (msg.alive) online.aliveIds = msg.alive.map(String);
+        online.turnPlayerId = msg.turnPlayerId != null ? String(msg.turnPlayerId) : null;
         if (meta.mode) online.mode = meta.mode;
         if (meta.juzKey != null){ online.juz = meta.juzKey; state.juz = meta.juzKey; }
         if (meta.juzText){
           document.getElementById("oJuzLbl").textContent = meta.juzText;
           if (meta.mode === "general" || meta.mode === "words") online.scopeText = meta.juzText;
         }
-        document.getElementById("oRound").innerHTML = "السؤال <b>" + arNum((msg.index || 0) + 1) + "</b> من " + arNum(msg.total || 10);
+        document.getElementById("oRound").innerHTML = online.elimMode
+          ? "سؤال <b>" + arNum((msg.index || 0) + 1) + "</b> — باقي " + arNum(online.aliveIds ? online.aliveIds.length : online.players.length) + " لاعبين"
+          : "السؤال <b>" + arNum((msg.index || 0) + 1) + "</b> من " + arNum(msg.total || 10);
         document.getElementById("oType").textContent =
           (meta.mode === "general" ? "نمط اللعب العام · "
-           : meta.mode === "words" ? "تفسير كلمات · " : "")
+           : meta.mode === "words" ? "تفسير كلمات · "
+           : meta.mode === "elimination" ? "سؤال لكل شخص · " : "")
           + (meta.typeLabel || "سؤال مبارزة");
+        var myTurn = !online.elimMode || (online.playerId != null && String(online.playerId) === online.turnPlayerId);
+        var iAmOut = online.elimMode && online.aliveIds && online.playerId != null
+                     && online.aliveIds.indexOf(String(online.playerId)) < 0;
+        var tb = document.getElementById("oTurnBanner");
+        if (online.elimMode){
+          tb.className = "turn-banner show";
+          tb.textContent = iAmOut ? "خرجت من اللعبة — تابع بقية اللاعبين حتى يبقى فائز واحد."
+            : myTurn ? "دورك الآن — أجب صحيحًا لتبقى، والخطأ أو انتهاء الوقت يُخرجك."
+            : "دور " + (nameOfPlayer(online.turnPlayerId) || "لاعب آخر") + " — إن أخطأ يخرج.";
+        } else tb.className = "turn-banner";
+        online.myTurn = myTurn && !iAmOut;
         document.getElementById("oPrompt").textContent = q.text || "";
         var stem = document.getElementById("oStem");
         if (meta.stem){
@@ -1917,7 +2224,7 @@
         box.className = "opts" + (meta.kind === "gloss" ? " long" : "");
         box.innerHTML = (q.choices || []).map(function(c, i){
           var cls, body;
-          if (meta.mode === "general" || meta.mode === "words"){
+          if (meta.mode === "general" || meta.mode === "words" || meta.mode === "elimination"){
             /* General / word-meaning choices arrive pre-rendered by the host. */
             cls = meta.kind === "text" ? "otext quran"
                 : meta.kind === "gloss" ? "otext prose" : "otext";
@@ -1928,6 +2235,7 @@
           return '<button type="button" class="opt" data-i="' + i + '"><span class="letter">' + (LETTERS[i] || arNum(i + 1)) + '</span><span class="' + cls + '">' + body + "</span></button>";
         }).join("");
         Array.prototype.forEach.call(box.querySelectorAll(".opt"), function(btn){
+          if (online.elimMode && !online.myTurn){ btn.disabled = true; btn.classList.add("dim"); }
           btn.addEventListener("click", function(){ answerOnline(+btn.getAttribute("data-i")); });
         });
         document.getElementById("oBanner").className = "banner";
@@ -1939,11 +2247,13 @@
         stopOnlineTimer();
         var bar = document.getElementById("oTimerBar");
         var fill = bar.querySelector("i");
-        if (!deadline){ document.getElementById("oSecs").textContent = "—"; fill.style.width = "100%"; return; }
+        if (!deadline){ document.getElementById("oSecs").textContent = "—"; fill.style.width = "100%"; setRing("oRing", 1, null); return; }
         var total = Math.max(1, deadline - Date.now());
+        setRing("oRing", 1, Math.ceil(total / 1000));
         onlineTimer = setInterval(function(){
           var remain = Math.max(0, deadline - Date.now());
           document.getElementById("oSecs").textContent = arNum(Math.ceil(remain / 1000));
+          setRing("oRing", remain / total, Math.ceil(remain / 1000));
           fill.style.transition = "width .12s linear";
           fill.style.width = (remain / total * 100) + "%";
           if (remain <= 3000) bar.classList.add("low"); else bar.classList.remove("low");
@@ -1952,6 +2262,7 @@
       }
       function answerOnline(i){
         if (!online || online.answered || !online.ws || online.ws.readyState !== 1) return;
+        if (online.elimMode && !online.myTurn) return;
         online.answered = true; online.myChoice = i;
         online.ws.send(JSON.stringify({ type: "answer", choice: i }));
         Array.prototype.forEach.call(document.getElementById("oOpts").querySelectorAll(".opt"), function(b, bi){
@@ -1959,7 +2270,9 @@
           if (bi === i) b.style.borderColor = "var(--gold-bright)";
           else b.classList.add("dim");
         });
-        oNotice("أُرسلت إجابتك — بانتظار انتهاء السؤال. إن كانت خاطئة فأنت خارج هذا السؤال، وإن كانت صحيحة فنقاطك حسب ترتيب سرعتك بين المصيبين وعدد اللاعبين — الأسرع يأخذ الأعلى.");
+        oNotice(online.elimMode
+          ? "أُرسلت إجابتك — إن كانت صحيحة بقيت في اللعبة وانتقل الدور لغيرك، وإن كانت خاطئة خرجت."
+          : "أُرسلت إجابتك — بانتظار انتهاء السؤال. إن كانت خاطئة فأنت خارج هذا السؤال، وإن كانت صحيحة فنقاطك حسب ترتيب سرعتك بين المصيبين وعدد اللاعبين — الأسرع يأخذ الأعلى.");
       }
       function showOnlineReveal(msg){
         stopOnlineTimer();
@@ -1986,8 +2299,20 @@
           if (p == null && id != null && ptsMap[id] != null) p = ptsMap[id];
           return nm ? { name: nm, pts: p } : null;
         }).filter(Boolean);
+        if (msg.alive) online.aliveIds = msg.alive.map(String);
         var banner = document.getElementById("oBanner");
-        if (entries.length){
+        if (online.elimMode){
+          if (msg.eliminatedId){
+            var outName = nameOfPlayer(msg.eliminatedId) || "لاعب";
+            banner.className = "banner show none";
+            banner.textContent = "خرج " + outName + " من اللعبة — باقي " + arNum(online.aliveIds ? online.aliveIds.length : 0) + " لاعبين.";
+            showToast("خرج " + outName + " من اللعبة", true);
+          } else {
+            banner.className = "banner show win";
+            banner.textContent = "إجابة صحيحة — بقي صاحب الدور في اللعبة، والدور التالي لغيره.";
+          }
+          renderOBoard();
+        } else if (entries.length){
           banner.className = "banner show win";
           banner.textContent = "نقاط هذا السؤال — " + entries.map(function(e){
             return e.name + (e.pts != null ? " +" + arNum(e.pts) : "");
@@ -2002,22 +2327,38 @@
       function finishOnline(msg){
         stopOnlineTimer();
         state.lastMode = "online";
+        var elim = msg.mode === "elimination" || (online && online.elimMode);
         var list = scoreList(msg.scores);
         list.sort(function(a, b){ return b.score - a.score; });
         if (!list.length && online) list = online.players.map(function(p, i){ return { name: p.name, score: playerScore(p, i) }; }).sort(function(a, b){ return b.score - a.score; });
         var top = list.length ? list[0].score : 0;
         var winners = list.filter(function(x){ return x.score === top; });
-        document.getElementById("resTitle").textContent = winners.length > 1 ? "تعادل في الصدارة!" : "الفائز بالمبارزة عبر الإنترنت";
-        document.getElementById("resBig").textContent = winners.map(function(x){ return x.name; }).join(" و ") || "—";
+        if (elim && msg.winnerId){
+          var wname = nameOfPlayer(msg.winnerId);
+          document.getElementById("resTitle").textContent = "الفائز — آخر من بقي في اللعبة";
+          document.getElementById("resBig").textContent = wname || "—";
+          showToast("الفائز: " + (wname || ""));
+        } else {
+          document.getElementById("resTitle").textContent = winners.length > 1 ? "تعادل في الصدارة!" : "الفائز بالمبارزة عبر الإنترنت";
+          document.getElementById("resBig").textContent = winners.map(function(x){ return x.name; }).join(" و ") || "—";
+        }
         var isPick = onlineUsesJuzPicker();
         document.getElementById("resSub").textContent = (isPick ? onlineModeName() + " عبر الإنترنت" : "مبارزة عبر الإنترنت")
           + " في " + (isPick ? (online.scopeText || "النطاق الذي اختاره المضيف") : juzLabel(state.juz || null))
-          + " — " + arNum(top) + " نقاط للصدارة.";
+          + (elim ? " — النقاط هي عدد الأسئلة التي نجا منها كل لاعب." : " — " + arNum(top) + " نقاط للصدارة.");
         document.getElementById("resStandings").innerHTML = list.map(function(x, rank){
-          return '<div class="standing' + (rank === 0 ? " first" : "") + '" style="--pc:' + PCOLORS[rank % PCOLORS.length] + '"><span>' + arNum(rank + 1) + ". " + esc(x.name) + '</span><span class="pts">' + arNum(x.score) + "</span></div>";
+          return '<div class="standing' + (rank === 0 ? " first" : "") + '" style="--pc:' + PCOLORS[rank % PCOLORS.length] + '"><span>' + arNum(rank + 1) + ". " + esc(x.name) + '</span><span class="pts" data-pts="' + x.score + '">' + arNum(x.score) + "</span></div>";
         }).join("");
+        Array.prototype.forEach.call(document.querySelectorAll("#resStandings .pts"), function(el){
+          countUp(el, +el.getAttribute("data-pts"));
+        });
         document.getElementById("resReview").innerHTML = "";
-        cleanupOnline();
+        /* Stay in the room: host can bring everyone back for a replay with
+           any mode/scope/timer; guests wait for that or leave. */
+        if (online) online.started = false;
+        document.getElementById("resOnlineActions").style.display = "";
+        document.getElementById("resRoom").style.display = online && online.isHost ? "" : "none";
+        document.getElementById("resRoomWait").style.display = online && !online.isHost ? "" : "none";
         show("scr-result");
       }
 
@@ -2884,6 +3225,140 @@
         hideSardErr();
       }
 
+
+      /* ================= v2 UI helpers ================= */
+      function showToast(msg, isErr){
+        var box = document.getElementById("toasts");
+        if (!box) return;
+        var t = document.createElement("div");
+        t.className = "toast" + (isErr ? " err" : "");
+        t.textContent = msg;
+        box.appendChild(t);
+        setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 4200);
+      }
+      function countUp(el, to){
+        if (!el) return;
+        var from = parseInt(el.getAttribute("data-count") || "0", 10) || 0;
+        el.setAttribute("data-count", String(to));
+        if (from === to || window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+          el.textContent = arNum(to); return;
+        }
+        var started = Date.now(), dur = 550;
+        (function step(){
+          var k = Math.min(1, (Date.now() - started) / dur);
+          el.textContent = arNum(Math.round(from + (to - from) * k));
+          if (k < 1) requestAnimationFrame(step);
+        })();
+      }
+      function setRing(id, frac, secs){
+        var wrap = document.getElementById(id);
+        if (!wrap) return;
+        var fg = wrap.querySelector(".ring-fg");
+        var C = 119.4;
+        if (fg) fg.style.strokeDashoffset = String(C * (1 - Math.max(0, Math.min(1, frac))));
+        wrap.classList.toggle("low", secs != null && secs <= 3);
+        var num = wrap.querySelector(".ring-num");
+        if (num) num.textContent = secs == null ? "" : arNum(secs);
+      }
+      /* Segmented control mirroring a <select> (select stays the source of truth) */
+      function buildSegmented(segId, selId){
+        var seg = document.getElementById(segId), sel = document.getElementById(selId);
+        if (!seg || !sel || !sel.options) return;
+        seg.innerHTML = Array.prototype.map.call(sel.options, function(o){
+          return '<button type="button" data-v="' + o.value + '">' + esc(o.textContent) + "</button>";
+        }).join("");
+        function sync(){
+          Array.prototype.forEach.call(seg.querySelectorAll("button"), function(b){
+            b.classList.toggle("on", b.getAttribute("data-v") === sel.value);
+          });
+        }
+        seg.addEventListener("click", function(e){
+          var b = e.target.closest("button");
+          if (!b) return;
+          sel.value = b.getAttribute("data-v");
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+          sync();
+        });
+        sel.addEventListener("change", sync);
+        sync();
+      }
+      /* Lobby timer segmented (host; applies to the next start, incl. replay) */
+      function buildLobbyTimerSeg(){
+        var seg = document.getElementById("segLobbyTimer");
+        if (!seg) return;
+        var vals = [10, 15, 20, 30, 45, 60];
+        seg.innerHTML = vals.map(function(v){
+          return '<button type="button" data-v="' + v + '">' + (v === 60 ? "دقيقة" : arNum(v) + " ث") + "</button>";
+        }).join("");
+        function sync(){
+          Array.prototype.forEach.call(seg.querySelectorAll("button"), function(b){
+            b.classList.toggle("on", +b.getAttribute("data-v") === onlineCfg.seconds);
+          });
+        }
+        seg.addEventListener("click", function(e){
+          var b = e.target.closest("button");
+          if (!b) return;
+          onlineCfg.seconds = +b.getAttribute("data-v");
+          var sel = document.getElementById("selOnlineTimer");
+          if (sel) sel.value = String(onlineCfg.seconds);
+          sync();
+        });
+        sync();
+      }
+      function initOtp(){
+        var boxes = Array.prototype.slice.call(document.querySelectorAll("#otpBoxes input"));
+        var hidden = document.getElementById("ocode");
+        if (!boxes.length || !hidden) return;
+        function sync(){
+          hidden.value = boxes.map(function(b){ return b.value.toUpperCase(); }).join("");
+        }
+        boxes.forEach(function(b, i){
+          b.addEventListener("input", function(){
+            b.value = b.value.replace(/[^a-zA-Z0-9]/g, "").slice(-1).toUpperCase();
+            sync();
+            if (b.value && i < boxes.length - 1) boxes[i + 1].focus();
+          });
+          b.addEventListener("keydown", function(e){
+            if (e.key === "Backspace" && !b.value && i > 0) boxes[i - 1].focus();
+            if (e.key === "Enter") document.getElementById("joinRoom").click();
+          });
+          b.addEventListener("paste", function(e){
+            e.preventDefault();
+            var txt = ((e.clipboardData || window.clipboardData).getData("text") || "")
+              .replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 4);
+            boxes.forEach(function(bb, j){ bb.value = txt[j] || ""; });
+            sync();
+            if (txt.length === 4) document.getElementById("joinRoom").click();
+            else if (boxes[txt.length]) boxes[txt.length].focus();
+          });
+        });
+      }
+      function initChromeV2(){
+        buildSegmented("segDuelTimer", "selTimer");
+        buildSegmented("segOnlineTimer", "selOnlineTimer");
+        buildLobbyTimerSeg();
+        initOtp();
+        Array.prototype.forEach.call(document.querySelectorAll("[data-bento]"), function(t){
+          t.addEventListener("click", function(){ navGo(t.getAttribute("data-bento")); });
+        });
+        /* Hide-on-scroll navigation */
+        var nav = document.querySelector(".sidenav");
+        var lastY = window.scrollY || 0, ticking = false;
+        window.addEventListener("scroll", function(){
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(function(){
+            var y = window.scrollY || 0;
+            if (nav){
+              if (y > 140 && y > lastY + 6) nav.classList.add("nav-hide");
+              else if (y < lastY - 6 || y <= 140) nav.classList.remove("nav-hide");
+            }
+            lastY = y;
+            ticking = false;
+          });
+        }, { passive: true });
+      }
+
       /* ================= Wiring ================= */
       document.getElementById("navHome").addEventListener("click", function(){ navGo("home"); });
       document.getElementById("navTrain").addEventListener("click", function(){ navGo("train"); });
@@ -2902,7 +3377,7 @@
       document.getElementById("quitDuel").addEventListener("click", function(){ show("scr-mode"); });
       document.getElementById("resAgain").addEventListener("click", function(){
         if (state.lastMode === "duel") startDuel();
-        else if (state.lastMode === "online") show("scr-online");
+        else if (state.lastMode === "online"){ if (online && online.ws && online.ws.readyState === 1 && online.isHost) online.ws.send(JSON.stringify({ type: "rematch" })); else if (online) show("scr-lobby"); else show("scr-online"); }
         else if (state.lastMode === "general") startGPlay();
         else if (state.lastMode === "page") startPagePlay();
         else startSolo();
@@ -2913,7 +3388,20 @@
         else if (state.lastMode === "page") show("scr-psetup");
         else show("scr-mode");
       });
-      document.getElementById("resHome").addEventListener("click", function(){ cleanupOnline(); show("scr-juz"); });
+      document.getElementById("resHome").addEventListener("click", function(){
+        document.getElementById("resOnlineActions").style.display = "none";
+        document.getElementById("resRoomWait").style.display = "none";
+        cleanupOnline(); show("scr-juz");
+      });
+      document.getElementById("resRoom").addEventListener("click", function(){
+        if (online && online.isHost && online.ws && online.ws.readyState === 1)
+          online.ws.send(JSON.stringify({ type: "rematch" }));
+      });
+      document.getElementById("resLeaveRoom").addEventListener("click", function(){
+        document.getElementById("resOnlineActions").style.display = "none";
+        document.getElementById("resRoomWait").style.display = "none";
+        cleanupOnline(); show("scr-online");
+      });
       document.getElementById("createRoom").addEventListener("click", createRoom);
       document.getElementById("joinRoom").addEventListener("click", joinRoom);
       document.getElementById("hostStart").addEventListener("click", hostStartGame);
@@ -2938,6 +3426,7 @@
       selWire("selTimer", function(v){ duelCfg.seconds = v; });
       selWire("selOnlineTimer", function(v){ onlineCfg.seconds = v; });
       buildNameInputs();
+      initChromeV2();
 
       /* Per-page bank: gloss data, gzip+base64 embedded.
          Decoded with DecompressionStream; if unavailable the rest of the

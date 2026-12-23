@@ -585,6 +585,17 @@
       .mushaf-timer{ font-size:2rem; font-weight:900; font-variant-numeric:tabular-nums; color:var(--emerald);
         background:var(--emerald-soft); border:1px solid var(--line); border-radius:14px; padding:4px 22px; min-width:150px; text-align:center; }
       .mq-btn.on{ background:var(--gold-soft); border-color:var(--gold-bright); color:var(--ink); }
+      .mushaf-audio{ border:1px solid var(--line); background:var(--surface); border-radius:14px;
+        padding:10px; display:grid; gap:8px; }
+      .mushaf-audio .sel{ flex:1; min-width:170px; min-height:44px; }
+      .ma-search{ width:150px; min-height:44px; font:inherit; border:1px solid var(--line);
+        border-radius:12px; background:var(--surface); color:var(--ink); padding:8px 10px; }
+      .ma-btn{ min-height:44px; }
+      .ma-play.on{ background:var(--gold-soft); border-color:var(--gold-bright); color:var(--ink); }
+      .ma-status{ text-align:center; color:var(--muted); font-weight:700; min-height:1.4em; margin:0; }
+      .ma-source{ text-align:center; color:var(--muted); font-size:.85rem; margin:0; }
+      .mline .mend{ cursor:pointer; }
+      .mline .mend:hover{ color:#b3352c; }
       .mpage{ container-type:inline-size; position:relative; margin:16px auto; max-width:760px;
         background:linear-gradient(180deg,#fffdf4,#fdf3d3); color:#20301f; border-radius:12px;
         padding:26px 22px 20px; border:2px solid #b98a1c;
@@ -1128,6 +1139,27 @@
               <button class="btn" id="mShowAll" type="button">إظهار الكل</button>
               <button class="btn primary" id="mRevealNext" type="button">اكشف الربع التالي</button>
             </div>
+            <div class="mushaf-audio" aria-label="قارئ الصفحة">
+              <div class="mushaf-row">
+                <label for="mReciterSel"><b>القارئ</b></label>
+                <input class="ma-search" id="mReciterSearch" type="search" placeholder="ابحث عن قارئ…" aria-label="بحث عن قارئ">
+                <select class="sel" id="mReciterSel" aria-label="اختيار القارئ" disabled>
+                  <option value="">جارٍ تحميل القراء…</option>
+                </select>
+              </div>
+              <div class="mushaf-row" role="group" aria-label="تشغيل أرباع الصفحة">
+                <button class="btn ma-btn ma-play" type="button" data-maq="0">▶ الربع الأول</button>
+                <button class="btn ma-btn ma-play" type="button" data-maq="1">▶ الربع الثاني</button>
+                <button class="btn ma-btn ma-play" type="button" data-maq="2">▶ الربع الثالث</button>
+                <button class="btn ma-btn ma-play" type="button" data-maq="3">▶ الربع الرابع</button>
+              </div>
+              <div class="mushaf-row">
+                <button class="btn ma-btn" id="mAudioToggle" type="button" disabled>إيقاف مؤقت</button>
+                <button class="btn ma-btn" id="mAudioStop" type="button" disabled>إيقاف</button>
+              </div>
+              <p class="ma-status" id="mAudioStatus" aria-live="polite">اختر قارئًا ثم شغّل ربعًا، أو اضغط علامة نهاية آية لسماعها وحدها.</p>
+              <p class="ma-source">التلاوات من MP3Quran <span id="mReciterCount"></span></p>
+            </div>
             <p class="mushaf-summary" id="mSummary"></p>
           </div>
           <div class="mpage" id="mPage" aria-label="صفحة المصحف">
@@ -1135,7 +1167,7 @@
             <div id="mLines"></div>
             <div class="mpage-foot" id="mFoot"></div>
           </div>
-          <p class="sec-sub">اضغط على أي ربع من الصفحة لإخفائه أو إظهاره. أسطر الصفحة ومواضع آياتها مطابقة لمصحف المدينة.</p>
+          <p class="sec-sub">اضغط على أي ربع من الصفحة لإخفائه أو إظهاره، واضغط علامة نهاية الآية ﴿﴾ لسماع تلك الآية وحدها. أسطر الصفحة ومواضع آياتها مطابقة لمصحف المدينة.</p>
         </div>
       </section>
 
@@ -1299,6 +1331,7 @@
       function show(id){
         stopTimers();
         if (id !== "scr-mushaf" && typeof mTimerPause === "function") mTimerPause();
+        if (id !== "scr-mushaf" && typeof mAudioStop === "function") mAudioStop();
         screens.forEach(function(s){ document.getElementById(s).classList.toggle("active", s===id); });
         document.getElementById("loading").style.display = "none";
         syncNav(id);
@@ -3566,12 +3599,17 @@
         for (var i=0;i<4;i++) out.push(base + (i<rem ? 1 : 0));
         return out;
       }
-      function mLineHTML(line){
+      function mLineHTML(line, markers){
         if (line[0] === "h") return '<div class="mhead">۞ سُورَةُ ' + esc(SURAH_SHORT[line[1]] || "") + ' ۞</div>';
         if (line[0] === "b") return '<div class="mbas">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>';
-        var toks = line.split(" ");
+        var toks = line.split(" "), mi = 0;
         var html = toks.map(function(t){
-          if (t.charAt(0) === "#") return '<span class="mend">﴿' + arNum(t.slice(1)) + '﴾</span>';
+          if (t.charAt(0) === "#"){
+            var mk = markers && markers[mi++];
+            if (mk) return '<span class="mend" data-s="' + mk.s + '" data-n="' + mk.n +
+              '" title="اسمع الآية ' + arNum(mk.n) + ' من سورة ' + esc(SURAH_SHORT[mk.s] || "") + '">﴿' + arNum(t.slice(1)) + '﴾</span>';
+            return '<span class="mend">﴿' + arNum(t.slice(1)) + '﴾</span>';
+          }
           if (/ٱللَّه|لِلَّه/.test(t)) return '<span class="mllah">' + esc(t) + '</span>';
           return '<span>' + esc(t) + '</span>';
         }).join("");
@@ -3581,12 +3619,13 @@
         if (!mushaf.data) return;
         var lines = mushaf.data[mushaf.page-1];
         var sizes = mQuarterSizes(lines.length), idx = 0, html = "";
+        var ainfo = mPageInfo(mushaf.page);
         for (var q=0;q<4;q++){
           html += '<div class="mq' + (mushaf.hidden[q] ? ' hidden' : '') + '" data-mq="' + q +
                   '" title="اضغط لإخفاء أو إظهار الربع ' + MQUARTERS[q] + '">' +
                   '<span class="mq-tag">الربع ' + MQUARTERS[q] + '</span>' +
                   '<span class="mq-hint">الربع ' + MQUARTERS[q] + ' — اضغط للإظهار</span>';
-          for (var i=0;i<sizes[q];i++) html += mLineHTML(lines[idx++]);
+          for (var i=0;i<sizes[q];i++){ html += mLineHTML(lines[idx], ainfo ? ainfo.lineMarkers[idx] : null); idx++; }
           html += '</div>';
         }
         document.getElementById("mLines").innerHTML = html;
@@ -3607,6 +3646,323 @@
         });
         mFit();
       }
+
+      /* ================= قارئ الصفحة (MP3Quran) =================
+         Recitations stream from MP3Quran's API v4 (Hafs + ayah timings
+         only, so a quarter or a single ayah can be cut as one MP3 clip).
+         Nothing is hosted here: no Pages/R2 quota is consumed. */
+      var mAudio = { el:null, reciters:[], code:"", queue:[], idx:0, token:0,
+                     playing:false, paused:false, loading:false, label:"",
+                     map:null, listLoaded:false, listLoading:false, quarter:-1 };
+      var MA_STYLES = { murattal:"مرتل", mujawwad:"مجوّد", muallim:"معلّم",
+                        featured:"مميزة", archival:"أرشيفية" };
+      function mAudioStatus(msg){
+        var el = document.getElementById("mAudioStatus");
+        if (el) el.textContent = msg;
+      }
+      function mAudioReciter(){
+        for (var i=0;i<mAudio.reciters.length;i++)
+          if (mAudio.reciters[i].code === mAudio.code) return mAudio.reciters[i];
+        return null;
+      }
+      function mAudioPaint(){
+        var t = document.getElementById("mAudioToggle");
+        var st = document.getElementById("mAudioStop");
+        if (t){
+          t.disabled = !(mAudio.playing || mAudio.paused);
+          t.textContent = mAudio.paused ? "استئناف" : "إيقاف مؤقت";
+        }
+        if (st) st.disabled = !(mAudio.playing || mAudio.paused || mAudio.loading);
+        Array.prototype.forEach.call(document.querySelectorAll(".ma-play"), function(b){
+          b.classList.toggle("on", +b.getAttribute("data-maq") === mAudio.quarter &&
+                                   (mAudio.playing || mAudio.paused || mAudio.loading));
+        });
+      }
+      function mAudioEl(){
+        if (!mAudio.el){
+          mAudio.el = new Audio();
+          mAudio.el.preload = "none";
+          mAudio.el.addEventListener("ended", function(){
+            if (!mAudio.queue.length) return;
+            mAudio.idx++;
+            if (mAudio.idx < mAudio.queue.length) mAudioPlaySeg(mAudio.token);
+            else {
+              var done = mAudio.label;
+              mAudio.queue = []; mAudio.playing = false; mAudio.paused = false; mAudio.quarter = -1;
+              mAudioStatus("انتهى تشغيل " + done + ".");
+              mAudioPaint();
+            }
+          });
+          mAudio.el.addEventListener("error", function(){
+            if (!mAudio.queue.length || !mAudio.el.getAttribute("src")) return;
+            mAudio.queue = []; mAudio.playing = false; mAudio.paused = false;
+            mAudio.loading = false; mAudio.quarter = -1;
+            mAudioStatus("تعذّر تشغيل المقطع الصوتي. جرّب قارئًا آخر أو أعد المحاولة.");
+            mAudioPaint();
+          });
+        }
+        return mAudio.el;
+      }
+      function mAudioStop(){
+        mAudio.token++;
+        mAudio.queue = []; mAudio.idx = 0;
+        mAudio.playing = false; mAudio.paused = false; mAudio.loading = false; mAudio.quarter = -1;
+        if (mAudio.el){
+          try { mAudio.el.pause(); mAudio.el.removeAttribute("src"); mAudio.el.load(); } catch(e){}
+        }
+        mAudioPaint();
+      }
+      /* Walk every page's real lines once, tracking surah/ayah, so each
+         quarter maps to the ayahs whose words fall inside it. An ayah
+         spanning two quarters (or two pages) is heard whole in both. */
+      function mBuildAudioMap(){
+        if (mAudio.map || !mushaf.data) return;
+        var map = [], curS = 1, curN = 1, ayahStart = true, basmalaSeen = false;
+        function addSeg(qs, q, s, from, to){
+          var seg = qs[q], last = seg[seg.length-1];
+          if (last && last.s === s && last.to >= to) return;
+          if (last && last.s === s && last.to === from - 1){ last.to = to; return; }
+          seg.push({ s:s, from:from, to:to });
+        }
+        for (var p=1;p<=604;p++){
+          var lines = mushaf.data[p-1] || [];
+          var sizes = mQuarterSizes(lines.length), qof = [];
+          sizes.forEach(function(sz, q){ for (var i=0;i<sz;i++) qof.push(q); });
+          var quarters = [[],[],[],[]], lineMarkers = [];
+          lines.forEach(function(line, li){
+            var q = qof[li], markers = [];
+            if (Array.isArray(line)){
+              if (line[0] === "h"){ curS = line[1]; curN = 1; ayahStart = true; basmalaSeen = false; }
+              else if (line[0] === "b"){ basmalaSeen = true; addSeg(quarters, q, curS, 0, 0); }
+            } else {
+              line.split(" ").forEach(function(t){
+                if (t.charAt(0) === "#"){
+                  var n = +t.slice(1);
+                  markers.push({ s:curS, n:n });
+                  addSeg(quarters, q, curS,
+                         (n === 1 && ayahStart && curS !== 1 && curS !== 9 && !basmalaSeen) ? 0 : n, n);
+                  curN = n + 1; ayahStart = true;
+                } else if (t) {
+                  addSeg(quarters, q, curS,
+                         (curN === 1 && ayahStart && curS !== 1 && curS !== 9 && !basmalaSeen) ? 0 : curN, curN);
+                  ayahStart = false;
+                }
+              });
+            }
+            lineMarkers.push(markers);
+          });
+          map[p] = { quarters:quarters, lineMarkers:lineMarkers };
+        }
+        mAudio.map = map;
+      }
+      function mPageInfo(page){
+        mBuildAudioMap();
+        return mAudio.map ? mAudio.map[page] : null;
+      }
+      function mSegLabel(seg){
+        var name = "سورة " + (SURAH_SHORT[seg.s] || seg.s);
+        if (seg.from === 0 && seg.to === 0) return "بسملة " + name;
+        if (seg.from === 0) return name + "، البسملة والآيات ١–" + arNum(seg.to);
+        if (seg.from === seg.to) return name + "، الآية " + arNum(seg.from);
+        return name + "، الآيات " + arNum(seg.from) + "–" + arNum(seg.to);
+      }
+      function mAudioLoadList(){
+        if (mAudio.listLoaded || mAudio.listLoading) return;
+        var sel = document.getElementById("mReciterSel");
+        if (!sel) return;
+        mAudio.listLoading = true;
+        fetch("https://api.mp3quran.net/v4/recitations?riwayah=hafs_an_asim&has=ayah_timings&all=true&locale=ar")
+          .then(function(r){ if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+          .then(function(j){
+            mAudio.listLoading = false; mAudio.listLoaded = true;
+            mAudio.reciters = (j.data || []).map(function(r){
+              return { code:r.code,
+                       name:(r.reciter && r.reciter.name) || r.code,
+                       style:r.style || "",
+                       surahs:(r.coverage && r.coverage.surahs) || [],
+                       complete:!!(r.coverage && r.coverage.complete) };
+            }).sort(function(a,b){ return a.name.localeCompare(b.name, "ar"); });
+            var saved = "";
+            try { saved = localStorage.getItem("mushafReciter") || ""; } catch(e){}
+            var pick = null;
+            mAudio.reciters.forEach(function(r){ if (r.code === saved) pick = r; });
+            if (!pick) mAudio.reciters.forEach(function(r){ if (r.code === "mahmoud-husary/r1") pick = r; });
+            if (!pick) pick = mAudio.reciters.filter(function(r){ return r.complete; })[0] || mAudio.reciters[0];
+            mAudio.code = pick ? pick.code : "";
+            var cnt = document.getElementById("mReciterCount");
+            if (cnt) cnt.textContent = "— " + arNum(mAudio.reciters.length) + " تلاوة حفص بتوقيت آيات متاحة";
+            mAudioFillSelect("");
+            if (pick) mAudioStatus("القارئ: " + pick.name + ". شغّل ربعًا أو اضغط علامة نهاية آية.");
+          })
+          .catch(function(){
+            mAudio.listLoading = false;
+            sel.disabled = false;
+            sel.innerHTML = '<option value="__retry">تعذّر تحميل القراء — اختر لإعادة المحاولة</option>';
+            mAudioStatus("تعذّر الاتصال بخادم التلاوات. تحقق من الإنترنت ثم أعد المحاولة.");
+          });
+      }
+      function mAudioNorm(t){
+        return String(t || "").replace(/[ً-ٰٟ]/g, "").replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").trim();
+      }
+      function mAudioFillSelect(filter){
+        var sel = document.getElementById("mReciterSel");
+        if (!sel) return;
+        var f = mAudioNorm(filter), html = "", shown = 0;
+        mAudio.reciters.forEach(function(r){
+          if (f && mAudioNorm(r.name).indexOf(f) === -1) return;
+          shown++;
+          html += '<option value="' + esc(r.code) + '">' + esc(r.name) +
+                  (MA_STYLES[r.style] ? " (" + MA_STYLES[r.style] + ")" : "") +
+                  (r.complete ? "" : " — " + arNum(r.surahs.length) + " سورة") + "</option>";
+        });
+        if (!shown) html = '<option value="">لا قارئ يطابق البحث</option>';
+        else if (f && !mAudio.reciters.some(function(r){ return r.code === mAudio.code && mAudioNorm(r.name).indexOf(f) !== -1; }))
+          html = '<option value="">— اختر من النتائج —</option>' + html;
+        sel.innerHTML = html;
+        sel.disabled = false;
+        sel.value = mAudio.code;
+        if (sel.value !== mAudio.code) sel.value = "";
+      }
+      function mClipFetch(seg, attempt, token){
+        var url = "https://api.mp3quran.net/v4/recitations/" +
+                  mAudio.code.split("/").map(encodeURIComponent).join("/") +
+                  "/surahs/" + seg.s + "/clip?ayah=" +
+                  (seg.from === seg.to ? seg.from : seg.from + "-" + seg.to);
+        return fetch(url, { headers:{ "Accept":"audio/mpeg, application/json" } })
+          .then(function(r){
+            if (token !== mAudio.token) return null;
+            if (r.status === 202 || r.status === 503 || r.status === 429){
+              if (attempt >= 8) throw { kind:"queue" };
+              var wait = Math.min(10, Math.max(1, +r.headers.get("Retry-After") || 2));
+              mAudioStatus("جارٍ تجهيز المقطع عند الخادم… إعادة محاولة بعد " + arNum(wait) + " ثوانٍ.");
+              return new Promise(function(res){ setTimeout(res, wait * 1000); })
+                .then(function(){
+                  if (token !== mAudio.token) return null;
+                  return mClipFetch(seg, attempt + 1, token);
+                });
+            }
+            if (!r.ok){
+              return r.json().catch(function(){ return null; }).then(function(j){
+                throw { kind:(r.status === 404 ? "missing" : "http"),
+                        code:(j && j.error && j.error.code) || r.status };
+              });
+            }
+            var finalUrl = r.url;
+            if (r.body && r.body.cancel) r.body.cancel().catch(function(){});
+            return finalUrl;
+          }, function(){ throw { kind:"network" }; });
+      }
+      function mAudioPlaySeg(token){
+        var seg = mAudio.queue[mAudio.idx];
+        if (!seg) return;
+        var rec = mAudioReciter();
+        mAudio.loading = true; mAudio.playing = false; mAudio.paused = false;
+        mAudioStatus("جارٍ تجهيز " + mSegLabel(seg) + " بصوت " + (rec ? rec.name : "") + "…");
+        mAudioPaint();
+        mClipFetch(seg, 0, token).then(function(url){
+          if (!url || token !== mAudio.token) return;
+          var el = mAudioEl();
+          el.src = url;
+          return el.play().then(function(){
+            if (token !== mAudio.token) return;
+            mAudio.loading = false; mAudio.playing = true; mAudio.paused = false;
+            mAudioStatus("يُشغَّل الآن: " + mAudio.label + " — " + mSegLabel(seg) +
+                         " بصوت " + (rec ? rec.name : "") + ".");
+            mAudioPaint();
+          }, function(err){
+            if (token !== mAudio.token) return;
+            mAudio.loading = false; mAudio.playing = false; mAudio.paused = true;
+            mAudioStatus(err && err.name === "NotAllowedError"
+              ? "المتصفح منع بدء الصوت تلقائيًا — اضغط «استئناف» لتشغيله."
+              : "تعذّر بدء التشغيل. اضغط «استئناف» أو أعد المحاولة.");
+            mAudioPaint();
+          });
+        }).catch(function(err){
+          if (token !== mAudio.token) return;
+          mAudio.loading = false; mAudio.playing = false; mAudio.paused = false; mAudio.quarter = -1;
+          mAudio.queue = [];
+          if (err && err.kind === "missing")
+            mAudioStatus("هذه التلاوة لا تغطي سورة " + (SURAH_SHORT[seg.s] || seg.s) + ". اختر قارئًا آخر.");
+          else if (err && err.kind === "queue")
+            mAudioStatus("خادم التلاوات مشغول بتجهيز المقاطع. انتظر قليلًا ثم أعد المحاولة.");
+          else if (err && err.kind === "network")
+            mAudioStatus("تعذّر الاتصال بخادم التلاوات. تحقق من الإنترنت ثم أعد المحاولة.");
+          else
+            mAudioStatus("حدث خطأ أثناء جلب المقطع. أعد المحاولة أو اختر قارئًا آخر.");
+          mAudioPaint();
+        });
+      }
+      function mAudioStartQueue(segs, label, quarter){
+        if (!mAudio.code){
+          mAudioStatus("جارٍ تحميل قائمة القراء… انتظر لحظة ثم أعد المحاولة.");
+          mAudioLoadList();
+          return;
+        }
+        var rec = mAudioReciter();
+        for (var i=0;i<segs.length;i++){
+          if (rec && rec.surahs.indexOf(segs[i].s) === -1){
+            mAudioStatus("تلاوة " + rec.name + " لا تغطي سورة " +
+                         (SURAH_SHORT[segs[i].s] || segs[i].s) + ". اختر قارئًا آخر.");
+            return;
+          }
+        }
+        mAudioStop();
+        mAudio.queue = segs.slice(); mAudio.idx = 0;
+        mAudio.label = label; mAudio.quarter = quarter;
+        mAudioPlaySeg(mAudio.token);
+      }
+      function mPlayQuarter(q){
+        var info = mPageInfo(mushaf.page);
+        if (!info){ mAudioStatus("بيانات الصفحة لم تجهز بعد. انتظر لحظة."); return; }
+        var segs = info.quarters[q];
+        if (!segs || !segs.length){ mAudioStatus("لا آيات في هذا الربع."); return; }
+        mAudioStartQueue(segs, "الربع " + MQUARTERS[q] + " من الصفحة " + arNum(mushaf.page), q);
+      }
+      function mPlayAyah(s, n){
+        mAudioStartQueue([{ s:s, from:n, to:n }], "آية مختارة", -1);
+      }
+      function initMushafAudio(){
+        var sel = document.getElementById("mReciterSel");
+        if (!sel) return;
+        sel.addEventListener("change", function(){
+          if (sel.value === "__retry"){ sel.disabled = true; mAudioLoadList(); return; }
+          if (!sel.value) return;
+          mAudioStop();
+          mAudio.code = sel.value;
+          try { localStorage.setItem("mushafReciter", mAudio.code); } catch(e){}
+          var rec = mAudioReciter();
+          if (rec) mAudioStatus("القارئ: " + rec.name + ". شغّل ربعًا أو اضغط علامة نهاية آية.");
+        });
+        var search = document.getElementById("mReciterSearch");
+        if (search) search.addEventListener("input", function(){
+          if (mAudio.listLoaded) mAudioFillSelect(search.value);
+        });
+        Array.prototype.forEach.call(document.querySelectorAll(".ma-play"), function(b){
+          b.addEventListener("click", function(){ mPlayQuarter(+b.getAttribute("data-maq")); });
+        });
+        document.getElementById("mAudioToggle").addEventListener("click", function(){
+          var el = mAudioEl();
+          if (mAudio.paused){
+            el.play().then(function(){
+              mAudio.paused = false; mAudio.playing = true;
+              var seg = mAudio.queue[mAudio.idx], rec = mAudioReciter();
+              if (seg) mAudioStatus("يُشغَّل الآن: " + mAudio.label + " — " + mSegLabel(seg) +
+                                    " بصوت " + (rec ? rec.name : "") + ".");
+              mAudioPaint();
+            }).catch(function(){ mAudioStatus("تعذّر استئناف التشغيل."); });
+          } else if (mAudio.playing){
+            el.pause(); mAudio.playing = false; mAudio.paused = true;
+            mAudioStatus("إيقاف مؤقت: " + mAudio.label + ".");
+            mAudioPaint();
+          }
+        });
+        document.getElementById("mAudioStop").addEventListener("click", function(){
+          mAudioStop();
+          mAudioStatus("أُوقف التشغيل.");
+        });
+        mAudioPaint();
+      }
+
       /* Shrink the page font until the longest real line fits one visual line. */
       function mFit(){
         var page = document.getElementById("mPage");
@@ -3629,6 +3985,7 @@
       function mGoPage(p, keepTimer){
         p = Math.max(1, Math.min(604, Math.round(p) || 1));
         if (p !== mushaf.page){
+          if (typeof mAudioStop === "function") mAudioStop();
           var wasRunning = mushaf.running;
           mTimerPause(); mSaveTime();
           mushaf.page = p; mushaf.elapsed = 0;
@@ -3661,7 +4018,7 @@
       }
       function openMushaf(){
         show("scr-mushaf");
-        mLoad(); mTimerPaint();
+        mLoad(); mTimerPaint(); mAudioLoadList();
       }
       var mSurahJuz = 0;
       function mFillSurahs(juz){
@@ -3724,9 +4081,16 @@
           showToast("كل الأرباع ظاهرة");
         });
         document.getElementById("mLines").addEventListener("click", function(e){
+          var mend = e.target.closest ? e.target.closest(".mend") : null;
+          if (mend && mend.getAttribute("data-s")){
+            e.stopPropagation();
+            mPlayAyah(+mend.getAttribute("data-s"), +mend.getAttribute("data-n"));
+            return;
+          }
           var mq = e.target.closest ? e.target.closest(".mq") : null;
           if (mq){ var q = +mq.getAttribute("data-mq"); mSetHidden(q, !mushaf.hidden[q]); }
         });
+        initMushafAudio();
         window.addEventListener("resize", function(){
           if (document.getElementById("scr-mushaf").classList.contains("active")) mRender();
         });
